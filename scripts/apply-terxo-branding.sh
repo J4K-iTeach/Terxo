@@ -23,6 +23,11 @@ for f in termux-packages-main/packages/krb5/build.sh; do
     [ -f "$f" ] && sed -i 's|https://web\.mit\.edu/kerberos/dist/|https://kerberos.org/dist/|' "$f"
 done
 
+# Build #5 died on mirrors.kernel.org (gawk, while building apt).
+# Point every GNU download at ftp.gnu.org instead.
+grep -rl 'mirrors\.kernel\.org/gnu' termux-packages-main/packages/*/build.sh 2>/dev/null | \
+    xargs -r sed -i 's|https://mirrors\.kernel\.org/gnu/|https://ftp.gnu.org/gnu/|g'
+
 # App label + version
 sed -i -e 's|>com\.j4k\.terxo<|>Terxo<|g' -e 's|ENTITY TERMUX_APP_NAME "Termux"|ENTITY TERMUX_APP_NAME "Terxo"|' \
     "$RES/values/strings.xml"

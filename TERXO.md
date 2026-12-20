@@ -87,3 +87,7 @@ the upstream Termux project.
   pixman, web.mit.edu/kerberos -> kerberos.org for krb5; same files,
   package checksums still verify). Sed instead of patch so upstream
   URL wording changes cannot silently break it.
+- Build #5 (run 50632156975, 2026-12-20 9:36-11:03 PM Manila) failed after
+  ~1h27m building apt: gawk-5.4.2.tar.xz download from mirrors.kernel.org
+  timed out. Fix: branding script now rewrites all
+  mirrors.kernel.org/gnu URLs to ftp.gnu.org/gnu before bootstrap build.
