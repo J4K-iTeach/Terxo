@@ -74,3 +74,7 @@ the upstream Termux project.
 - Build #2: failed after ~1h15m — `pixman-0.46.4.tar.gz` download from
   cairographics.org timed out repeatedly while building `git`
   (transient network failure, not a code error). Build #3 is a retry.
+- Build #3: failed after ~1h22m (suspected same pixman timeout).
+- Fix: `pixman-mirror.patch` downloads pixman from the official
+  x.org mirror instead of cairographics.org (same file, same
+  SHA256, verified locally). Build #4 uses this fix.
