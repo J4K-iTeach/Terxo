@@ -11,6 +11,18 @@ RES="$APP/app/src/main/res"
 
 echo "[*] Applying Terxo branding"
 
+# Download mirrors for flaky upstream hosts (same files, checksum-verified
+# by the package build itself). Builds #2/#3 died on cairographics.org
+# pixman timeouts; Build #4 died on web.mit.edu krb5 timeouts while
+# building openssh. Sed (not patch) so upstream URL wording changes
+# do not silently break the fix.
+for f in termux-packages-main/packages/libpixman/build.sh; do
+    [ -f "$f" ] && sed -i 's|https://www\.cairographics\.org/releases/|https://www.x.org/releases/individual/lib/|; s|https://cairographics\.org/releases/|https://www.x.org/releases/individual/lib/|' "$f"
+done
+for f in termux-packages-main/packages/krb5/build.sh; do
+    [ -f "$f" ] && sed -i 's|https://web\.mit\.edu/kerberos/dist/|https://kerberos.org/dist/|' "$f"
+done
+
 # App label + version
 sed -i -e 's|>com\.j4k\.terxo<|>Terxo<|g' -e 's|ENTITY TERMUX_APP_NAME "Termux"|ENTITY TERMUX_APP_NAME "Terxo"|' \
     "$RES/values/strings.xml"

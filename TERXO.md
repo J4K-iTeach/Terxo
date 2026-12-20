@@ -78,3 +78,12 @@ the upstream Termux project.
 - Fix: `pixman-mirror.patch` downloads pixman from the official
   x.org mirror instead of cairographics.org (same file, same
   SHA256, verified locally). Build #4 uses this fix.
+
+- Build #4 (run 50621713943, 2026-12-20 7:54-9:28 PM Manila) failed after
+  ~1h34m: pixman downloaded fine, but building openssh died downloading
+  krb5-1.22.1.tar.gz from web.mit.edu (repeated curl timeouts). Fix:
+  apply-terxo-branding.sh now seds flaky download hosts to official
+  mirrors before bootstrap build (cairographics.org -> www.x.org for
+  pixman, web.mit.edu/kerberos -> kerberos.org for krb5; same files,
+  package checksums still verify). Sed instead of patch so upstream
+  URL wording changes cannot silently break it.
