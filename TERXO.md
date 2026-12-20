@@ -1,0 +1,69 @@
+# Terxo V0.1
+
+**Terxo — Terminal, upgraded.**
+
+Terxo is a modified fork of the open-source Termux Android terminal,
+built the proper side-by-side way:
+
+- App name: **Terxo**
+- Package name: **`com.j4k.terxo`** (installs beside the original Termux;
+  your existing Termux files are not touched)
+- Icon: Bold T Cursor (white T + green cursor on forest green)
+- Version: **0.1.0**
+- Architecture: **aarch64** (most modern Android phones)
+- Preinstalled tools: git, python, openssh, nano, curl, wget, zip,
+  unzip, proot-distro, tree
+- Helper command: `terxo doctor`, `terxo tools`, `terxo setup`,
+  `terxo backup`, `terxo restore`, `terxo clean`, `terxo help`
+
+This repository is a fork of
+[robertkirkman/termux-generator](https://github.com/robertkirkman/termux-generator)
+(pinned at commit `4e0dda0`), which builds Termux from source with a
+changed package name and a rebuilt bootstrap for the new prefix.
+Terxo branding lives in `plugins/terxo/`, `branding/`, and
+`scripts/apply-terxo-branding.sh`.
+
+## Build the APK (GitHub Actions)
+
+1. Create a new GitHub repository, for example `J4K-iTeach/Terxo`.
+2. Upload everything in this folder to that repository
+   (including the hidden `.github` folder).
+3. Open the repository's **Actions** tab and enable workflows if asked.
+4. Click **Build Terxo V0.1**, then **Run workflow**. The defaults are
+   already set: package `com.j4k.terxo`, aarch64, Terxo plugin,
+   preinstalled tools, add-on apps disabled for a faster V0.1 build.
+5. Wait for the build. Compiling the bootstrap packages from source is
+   slow — plan for roughly 1–3 hours.
+6. Download the **Termux APKs or bootstraps** artifact from the finished
+   run and install the `com.j4k.terxo` APK on your phone.
+
+## First test checklist
+
+1. Terxo installs **beside** the original Termux (both icons visible).
+2. Terxo opens to the Terxo welcome message, not the Termux one.
+3. `terxo doctor` shows the `com.j4k.terxo` prefix and installed tools.
+4. `git --version`, `python3 --version`, `nano --version` work.
+5. Extra-keys row is visible (restart Terxo once if needed).
+6. `terxo backup` creates a backup file.
+
+## Known V0.1 limitations (honest list)
+
+- **No package repository yet.** Official Termux packages are built for
+  `com.termux` and must not be installed into Terxo, so `pkg` is
+  disabled in V0.1 and tools are preinstalled in the bootstrap instead.
+  A Terxo apt repository with rebuilt packages is the next phase;
+  `terxo update` explains this instead of breaking the install.
+- **Debug-signed APK.** Each GitHub Actions build uses a fresh debug
+  key, so a future Terxo build may not install over this one. Use
+  `terxo backup` before reinstalling. A permanent release signing key
+  (stored as a GitHub secret) is planned before public release.
+- **No add-on apps yet** (API, Boot, Widget, Styling, GUI, X11 are
+  disabled in V0.1 to keep the first build fast and testable).
+- **aarch64 only** in V0.1.
+
+## License
+
+Terxo is based on Termux, which is free and open-source software
+(GPL-3.0-only, with some Apache-2.0 parts). Terxo keeps the same
+license and credits the Termux project. Do not report Terxo issues to
+the upstream Termux project.

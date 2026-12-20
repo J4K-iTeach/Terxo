@@ -1,0 +1,163 @@
+#!/bin/sh
+# Terxo V0.1 helper command.
+# Safe by default: it never runs the official Termux package repository
+# against a Terxo (com.j4k.terxo) prefix, because official packages are
+# built for /data/data/com.termux and would break this installation.
+set -eu
+
+TERXO_VERSION="0.1.0"
+PREFIX_DIR="${PREFIX:-/data/data/com.j4k.terxo/files/usr}"
+HOME_DIR="${HOME:-/data/data/com.j4k.terxo/files/home}"
+
+say() { printf '%s\n' "$*"; }
+warn() { printf 'Warning: %s\n' "$*" >&2; }
+
+confirm() {
+    # confirm "Question" [--yes]
+    if [ "${2:-}" = "--yes" ]; then return 0; fi
+    printf '%s [y/N] ' "$1"
+    read -r answer || return 1
+    case "$answer" in y|Y|yes|YES) return 0 ;; *) return 1 ;; esac
+}
+
+repo_ready() {
+    # The Terxo apt repository is configured only when sources.list
+    # points at a Terxo repository (set up in a later release).
+    src="$PREFIX_DIR/etc/apt/sources.list"
+    [ -f "$src" ] && grep -qi 'terxo' "$src"
+}
+
+cmd_help() {
+    cat <<'EOF'
+Terxo V0.1 — Terminal, upgraded.
+
+Usage: terxo <command>
+
+  setup            Apply Terxo extra-keys, welcome message and aliases
+  doctor           Check this Terxo installation
+  tools            Show preinstalled tools
+  update           Update packages (needs the Terxo package repository)
+  backup           Back up your home folder to a .tar.gz file
+  restore <file>   Restore a Terxo backup
+  clean            Clear the package cache (asks first)
+  version          Show Terxo version
+  help             Show this help
+EOF
+}
+
+cmd_version() { say "Terxo $TERXO_VERSION (based on Termux v0.119.0-beta.3)"; }
+
+cmd_doctor() {
+    say "Terxo doctor"
+    say "  Version : $TERXO_VERSION"
+    say "  Prefix  : $PREFIX_DIR"
+    say "  Home    : $HOME_DIR"
+    if [ -d "$PREFIX_DIR" ]; then say "  Prefix folder: OK"; else warn "prefix folder not found"; fi
+    if [ -d "$HOME_DIR" ]; then say "  Home folder  : OK"; else warn "home folder not found"; fi
+    for tool in bash git python3 nano curl wget ssh zip unzip; do
+        if command -v "$tool" >/dev/null 2>&1; then
+            say "  $tool: installed"
+        else
+            say "  $tool: not installed"
+        fi
+    done
+    if repo_ready; then
+        say "  Package repository: Terxo repository configured"
+    else
+        say "  Package repository: not configured yet (V0.1 uses preinstalled tools)"
+        say "  Note: do not run official Termux 'pkg upgrade' in Terxo."
+    fi
+}
+
+cmd_tools() {
+    say "Preinstalled in Terxo V0.1 (planned bootstrap):"
+    say "  git, python, openssh, nano, curl, wget, zip, unzip, proot-distro"
+    say "Run 'terxo doctor' to see what is installed on this device."
+}
+
+cmd_update() {
+    if repo_ready; then
+        pkg update && pkg upgrade -y
+    else
+        say "Terxo package repository is not configured in V0.1 yet."
+        say "Your preinstalled tools keep working. Package updates arrive"
+        say "with the Terxo repository release — official Termux packages"
+        say "are built for com.termux and must not be installed here."
+        return 1
+    fi
+}
+
+cmd_setup() {
+    mkdir -p "$HOME_DIR/.termux"
+    props="$HOME_DIR/.termux/termux.properties"
+    if [ -f "$props" ] && grep -q 'Terxo V0.1' "$props"; then
+        say "Terxo settings already applied."
+    else
+        cat >> "$props" <<'EOF'
+
+# Terxo V0.1
+extra-keys = [['ESC','TAB','CTRL','ALT','-','|','HOME','UP','END','PGUP'],['DEL','/','~','_','LEFT','DOWN','RIGHT','PGDN']]
+EOF
+        say "Extra-keys row applied. Restart Terxo to see it."
+    fi
+    motd="$PREFIX_DIR/etc/motd"
+    if [ -d "$PREFIX_DIR/etc" ]; then
+        cat > "$motd" <<'EOF'
+Welcome to Terxo V0.1 — Terminal, upgraded.
+Based on the open-source Termux project.
+
+Quick commands:
+  terxo doctor    Check this installation
+  terxo tools     Show preinstalled tools
+  terxo backup    Back up your home folder
+  terxo help      All Terxo commands
+EOF
+        say "Welcome message applied."
+    fi
+}
+
+cmd_backup() {
+    stamp=$(date +%Y%m%d-%H%M%S)
+    dest_dir="$HOME_DIR/storage/downloads"
+    [ -d "$dest_dir" ] || dest_dir="$HOME_DIR"
+    dest="$dest_dir/terxo-backup-$stamp.tar.gz"
+    say "Backing up $HOME_DIR"
+    tar -czf "$dest" -C "$HOME_DIR" . --exclude='./storage' 2>/dev/null || \
+        tar -czf "$dest" -C "$HOME_DIR" .
+    say "Backup saved: $dest"
+}
+
+cmd_restore() {
+    file="${1:-}"
+    if [ -z "$file" ] || [ ! -f "$file" ]; then
+        warn "usage: terxo restore <backup-file.tar.gz>"
+        return 1
+    fi
+    confirm "Restore $file into $HOME_DIR? Existing files may be overwritten." "${2:-}" || {
+        say "Restore cancelled."; return 1; }
+    mkdir -p "$HOME_DIR"
+    tar -xzf "$file" -C "$HOME_DIR"
+    say "Restore complete. Restart Terxo."
+}
+
+cmd_clean() {
+    cache="$PREFIX_DIR/var/cache/apt/archives"
+    if [ ! -d "$cache" ]; then say "No package cache found."; return 0; fi
+    confirm "Delete cached package files in $cache?" "${1:-}" || {
+        say "Clean cancelled."; return 1; }
+    rm -f "$cache"/*.deb
+    say "Package cache cleared."
+}
+
+case "${1:-help}" in
+    help|-h|--help) cmd_help ;;
+    version|-v|--version) cmd_version ;;
+    doctor) cmd_doctor ;;
+    tools) cmd_tools ;;
+    update) cmd_update ;;
+    setup) cmd_setup ;;
+    backup) cmd_backup ;;
+    restore) shift; cmd_restore "$@" ;;
+    clean) shift; cmd_clean "$@" ;;
+    *) warn "unknown command: $1"; cmd_help; exit 1 ;;
+esac
