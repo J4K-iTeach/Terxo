@@ -5,7 +5,7 @@
 # built for /data/data/com.termux and would break this installation.
 set -eu
 
-TERXO_VERSION="0.1.0"
+TERXO_VERSION="0.1.0-beta"
 PREFIX_DIR="${PREFIX:-/data/data/com.j4k.terxo/files/usr}"
 HOME_DIR="${HOME:-/data/data/com.j4k.terxo/files/home}"
 
@@ -29,7 +29,7 @@ repo_ready() {
 
 cmd_help() {
     cat <<'EOF'
-Terxo V0.1 — Terminal, upgraded.
+Terxo V0.1 (BETA) — Terminal, upgraded.
 
 Usage: terxo <command>
 
@@ -107,7 +107,7 @@ EOF
     motd="$PREFIX_DIR/etc/motd"
     if [ -d "$PREFIX_DIR/etc" ]; then
         cat > "$motd" <<'EOF'
-Welcome to Terxo V0.1 — Terminal, upgraded.
+Welcome to Terxo V0.1 (BETA) — Terminal, upgraded.
 Based on the open-source Termux project.
 
 Quick commands:
@@ -207,12 +207,12 @@ cmd_reload_settings() {
 
 # Direct terxo-* command names (terxo-setup-storage, terxo-info, ...)
 case "$(basename "$0")" in
-    terxo-setup-storage) cmd_setup_storage; exit $? ;;
-    terxo-info) cmd_info; exit $? ;;
-    terxo-open) shift 0; cmd_open "$@"; exit $? ;;
+    terxo-setup-storage|terox-setup-storage) cmd_setup_storage; exit $? ;;
+    terxo-info|terox-info) cmd_info; exit $? ;;
+    terxo-open|terox-open) shift 0; cmd_open "$@"; exit $? ;;
     terxo-reload-settings) cmd_reload_settings; exit $? ;;
-    terxo-doctor) cmd_doctor; exit $? ;;
-    terxo-backup) cmd_backup; exit $? ;;
+    terxo-doctor|terox-doctor) cmd_doctor; exit $? ;;
+    terxo-backup|terox-backup) cmd_backup; exit $? ;;
 esac
 
 case "${1:-help}" in

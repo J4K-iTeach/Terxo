@@ -55,7 +55,7 @@ grep -rl 'prdownloads\.sourceforge\.net' termux-packages-main/packages/*/build.s
 # App label + version
 sed -i -e 's|>com\.j4k\.terxo<|>Terxo<|g' -e 's|ENTITY TERMUX_APP_NAME "Termux"|ENTITY TERMUX_APP_NAME "Terxo"|' \
     "$RES/values/strings.xml"
-sed -i -E 's|versionName "[^"]+"|versionName "0.1.0"|' "$APP/app/build.gradle"
+sed -i -E 's|versionName "[^"]+"|versionName "0.1.0-beta"|' "$APP/app/build.gradle"
 
 # Launcher icons (Bold T Cursor), generated so the repo needs no binaries
 python3 scripts/generate_icons.py "$RES"
@@ -77,9 +77,9 @@ cat > "$RES/drawable/ic_foreground.xml" <<'EOF'
     android:width="108dp" android:height="108dp"
     android:viewportWidth="1024" android:viewportHeight="1024">
     <path android:fillColor="#FFFFFF"
-        android:pathData="M205,235 h614 v150 h-614 z M442,385 h140 v405 h-140 z"/>
+        android:pathData="M270,300 h484 v120 h-484 z M455,420 h115 v325 h-115 z"/>
     <path android:fillColor="#2EE66B"
-        android:pathData="M655,665 h180 v125 h-180 z"/>
+        android:pathData="M625,645 h145 v100 h-145 z"/>
 </vector>
 EOF
 
@@ -97,8 +97,9 @@ if ! grep -q 'Terxo V0.1 helper' "$BASHRC"; then
         cat scripts/terxo
         echo 'TERXO_EOF'
         echo '  chmod +x "$PREFIX/bin/terxo"'
-        echo '  for c in terxo-setup-storage terxo-info terxo-open terxo-reload-settings terxo-doctor terxo-backup; do ln -sf terxo "$PREFIX/bin/$c"; done'
+        echo '  for c in terxo-setup-storage terxo-info terxo-open terxo-reload-settings terxo-doctor terxo-backup terox terox-setup-storage terox-info terox-open terox-doctor terox-backup; do ln -sf terxo "$PREFIX/bin/$c"; done'
         echo 'fi'
+        echo 'for c in terxo-setup-storage terxo-info terxo-open terxo-reload-settings terxo-doctor terxo-backup terox terox-setup-storage terox-info terox-open terox-doctor terox-backup; do ln -sf terxo "$PREFIX/bin/$c"; done'
         echo '[ -f "$HOME/.termux/termux.properties" ] || "$PREFIX/bin/terxo" setup >/dev/null 2>&1 || true'
     } >> "$BASHRC"
 fi

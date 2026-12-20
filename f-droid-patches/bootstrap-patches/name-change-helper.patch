@@ -18,7 +18,7 @@
 +	. "$TERMUX_SCRIPTDIR/scripts/termux_generator_utils.sh"
 +   replace_termux_name "$TERMUX_PKG_SRCDIR" "$TERMUX_APP__PACKAGE_NAME"
 +   replace_termux_user_path "$TERMUX_PKG_SRCDIR" "$TERMUX_APP__USER_PATH"
-+	echo "Welcome to Terxo V0.1 - Terminal, upgraded.
++	echo "Welcome to Terxo V0.1 (BETA) - Terminal, upgraded.
 +Based on the open-source Termux project.
 +
 +Quick commands:

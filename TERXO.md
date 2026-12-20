@@ -103,3 +103,6 @@ the upstream Termux project.
   terxo info / terxo-info, terxo open / terxo-open,
   terxo reload-settings / terxo-reload-settings, terxo-doctor, terxo-backup
   (symlinks installed on first shell start), replacing termux-* names.
+- Build #8 fixes from first phone test: V0.1 (BETA) labeling, icon shrunk
+  into adaptive safe zone (T was cropped), terox-* aliases added,
+  termux-setup-package-manager restored (py3compile postinst errors).
