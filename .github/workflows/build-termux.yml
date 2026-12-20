@@ -1,0 +1,60 @@
+name: Build Terxo V0.1
+
+on:
+  workflow_dispatch:
+    inputs:
+      add:
+        description: "Additional packages preinstalled in bootstrap (comma-separated)."
+        required: false
+        default: git,python,openssh,nano,curl,wget,zip,unzip,proot-distro,tree
+      name:
+        description: "Package name (TERMUX_APP__PACKAGE_NAME)."
+        required: false
+        default: com.j4k.terxo
+      architectures:
+        description: "Bootstrap architectures (comma-separated)."
+        required: false
+        default: aarch64
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-termux.yml"
+      - "build-termux.sh"
+      - "plugins/terxo/**"
+      - "scripts/**"
+      - "f-droid-patches/**"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+      - name: Build Terxo
+        env:
+          ADD_PACKAGES: ${{ github.event.inputs.add || 'git,python,openssh,nano,curl,wget,zip,unzip,proot-distro,tree' }}
+          PACKAGE_NAME: ${{ github.event.inputs.name || 'com.j4k.terxo' }}
+          ARCHITECTURES: ${{ github.event.inputs.architectures || 'aarch64' }}
+        run: |
+          bash build-termux.sh \
+            --name "$PACKAGE_NAME" \
+            --type f-droid \
+            --architectures "$ARCHITECTURES" \
+            --add "$ADD_PACKAGES" \
+            --plugin terxo \
+            --disable-tasker \
+            --disable-float \
+            --disable-widget \
+            --disable-api \
+            --disable-boot \
+            --disable-styling \
+            --disable-gui \
+            --disable-x11
+      - name: Upload Terxo APK
+        uses: actions/upload-artifact@v4.6.0
+        with:
+          name: Terxo V0.1 APK
+          path: |
+            ./*.apk
+          if-no-files-found: error
