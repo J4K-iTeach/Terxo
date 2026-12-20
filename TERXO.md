@@ -67,3 +67,10 @@ Terxo is based on Termux, which is free and open-source software
 (GPL-3.0-only, with some Apache-2.0 parts). Terxo keeps the same
 license and credits the Termux project. Do not report Terxo issues to
 the upstream Termux project.
+
+## Build log
+
+- Build #1: failed in ~1m (malformed MOTD patch hunk count; fixed).
+- Build #2: failed after ~1h15m — `pixman-0.46.4.tar.gz` download from
+  cairographics.org timed out repeatedly while building `git`
+  (transient network failure, not a code error). Build #3 is a retry.

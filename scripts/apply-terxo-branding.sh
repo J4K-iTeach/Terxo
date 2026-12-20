@@ -1,5 +1,7 @@
 #!/bin/bash
-# Terxo V0.1 branding, run by build-termux.sh after patch_apps/patch_bootstraps
+# Terxo V0.1 branding (build #3 retry: build #2 failed on a transient
+# cairographics.org download timeout for pixman, not a code error),
+# run by build-termux.sh after patch_apps/patch_bootstraps
 # when --plugin terxo is used. Working directory: generator repo root,
 # with termux-apps-main/ and termux-packages-main/ already downloaded+patched.
 set -e -u -o pipefail
