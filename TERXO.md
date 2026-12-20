@@ -91,3 +91,15 @@ the upstream Termux project.
   ~1h27m building apt: gawk-5.4.2.tar.xz download from mirrors.kernel.org
   timed out. Fix: branding script now rewrites all
   mirrors.kernel.org/gnu URLs to ftp.gnu.org/gnu before bootstrap build.
+- Build #6 (run 50642686405, 2026-12-20 11:16-11:51 PM Manila) failed after
+  ~34m building termux-am (dependency of apt): Maven Central returned
+  HTTP 429 rate-limit for 50 Gradle artifacts. 67 packages built fine
+  before it, including gawk (GNU mirror fix worked). Fix: branding script
+  rewrites mavenCentral() to Google's Maven Central mirror
+  (maven-central.storage-download.googleapis.com) in termux-am source and
+  the Terxo app gradle files, and prdownloads.sourceforge.net to
+  downloads.sourceforge.net.
+- Terxo command suite expanded: terxo setup-storage / terxo-setup-storage,
+  terxo info / terxo-info, terxo open / terxo-open,
+  terxo reload-settings / terxo-reload-settings, terxo-doctor, terxo-backup
+  (symlinks installed on first shell start), replacing termux-* names.

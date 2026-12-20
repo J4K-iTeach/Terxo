@@ -34,6 +34,10 @@ Terxo V0.1 — Terminal, upgraded.
 Usage: terxo <command>
 
   setup            Apply Terxo extra-keys, welcome message and aliases
+  setup-storage    Link shared storage into ~/storage (downloads, dcim, ...)
+  info             Device, Android and Terxo info
+  open <url|file>  Open a link or file with an Android app
+  reload-settings  Reload Terxo settings without restarting
   doctor           Check this Terxo installation
   tools            Show preinstalled tools
   update           Update packages (needs the Terxo package repository)
@@ -149,6 +153,68 @@ cmd_clean() {
     say "Package cache cleared."
 }
 
+cmd_setup_storage() {
+    # Terxo version of termux-setup-storage: link shared storage folders.
+    base="/storage/emulated/0"
+    [ -d "$base" ] || base="$HOME_DIR/storage/shared"
+    mkdir -p "$HOME_DIR/storage"
+    for pair in "shared:$base" "downloads:$base/Download" "dcim:$base/DCIM" \
+                "pictures:$base/Pictures" "music:$base/Music" "movies:$base/Movies" \
+                "documents:$base/Documents"; do
+        name=${pair%%:*}; target=${pair#*:}
+        if [ -d "$target" ]; then
+            ln -sfn "$target" "$HOME_DIR/storage/$name"
+            say "  ~/storage/$name -> $target"
+        fi
+    done
+    say "Storage linked. If folders are empty, allow Terxo storage"
+    say "permission in Android Settings > Apps > Terxo > Permissions."
+}
+
+cmd_info() {
+    say "Terxo $TERXO_VERSION (com.j4k.terxo)"
+    say "  Android : $(getprop ro.build.version.release 2>/dev/null || echo unknown)"
+    say "  Device  : $(getprop ro.product.manufacturer 2>/dev/null) $(getprop ro.product.model 2>/dev/null)"
+    say "  Arch    : $(uname -m)"
+    say "  Kernel  : $(uname -r)"
+    say "  Prefix  : $PREFIX_DIR"
+    say "  Home    : $HOME_DIR"
+    df -h "$HOME_DIR" 2>/dev/null | tail -1 | awk '{print "  Storage : " $4 " free of " $2}'
+}
+
+cmd_open() {
+    target="${1:-}"
+    [ -n "$target" ] || { warn "usage: terxo open <url|file>"; return 1; }
+    case "$target" in
+        http://*|https://*) uri="$target" ;;
+        *) uri="file://$(cd "$(dirname "$target")" 2>/dev/null && pwd)/$(basename "$target")" ;;
+    esac
+    if command -v am >/dev/null 2>&1; then
+        am start -a android.intent.action.VIEW -d "$uri" >/dev/null 2>&1 && say "Opened: $uri" || warn "could not open: $uri"
+    else
+        warn "am command not available in this build"
+        return 1
+    fi
+}
+
+cmd_reload_settings() {
+    if command -v am >/dev/null 2>&1; then
+        am broadcast --user 0 -a com.j4k.terxo.app.reload_style -p com.j4k.terxo >/dev/null 2>&1 || true
+    fi
+    say "Settings reload requested. If extra-keys did not change, restart Terxo."
+}
+
+
+# Direct terxo-* command names (terxo-setup-storage, terxo-info, ...)
+case "$(basename "$0")" in
+    terxo-setup-storage) cmd_setup_storage; exit $? ;;
+    terxo-info) cmd_info; exit $? ;;
+    terxo-open) shift 0; cmd_open "$@"; exit $? ;;
+    terxo-reload-settings) cmd_reload_settings; exit $? ;;
+    terxo-doctor) cmd_doctor; exit $? ;;
+    terxo-backup) cmd_backup; exit $? ;;
+esac
+
 case "${1:-help}" in
     help|-h|--help) cmd_help ;;
     version|-v|--version) cmd_version ;;
@@ -156,6 +222,10 @@ case "${1:-help}" in
     tools) cmd_tools ;;
     update) cmd_update ;;
     setup) cmd_setup ;;
+    setup-storage) cmd_setup_storage ;;
+    info) cmd_info ;;
+    open) shift; cmd_open "$@" ;;
+    reload-settings) cmd_reload_settings ;;
     backup) cmd_backup ;;
     restore) shift; cmd_restore "$@" ;;
     clean) shift; cmd_clean "$@" ;;

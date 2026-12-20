@@ -28,6 +28,30 @@ done
 grep -rl 'mirrors\.kernel\.org/gnu' termux-packages-main/packages/*/build.sh 2>/dev/null | \
     xargs -r sed -i 's|https://mirrors\.kernel\.org/gnu/|https://ftp.gnu.org/gnu/|g'
 
+# Build #6 died on Maven Central HTTP 429 (rate limit) while building
+# termux-am. Use Google's official Maven Central mirror instead, both
+# for termux-am's downloaded source and for the Terxo app build itself.
+AM_BUILD="termux-packages-main/packages/termux-am/build.sh"
+if [ -f "$AM_BUILD" ] && ! grep -q 'maven-central.storage-download' "$AM_BUILD"; then
+    python3 - "$AM_BUILD" <<'PYEOF'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1]); s = p.read_text()
+inject = """\t# Terxo: Maven Central mirror (429 rate-limit workaround)
+\tfind "$TERMUX_PKG_SRCDIR" -name '*.gradle' -o -name '*.gradle.kts' | while read -r f; do
+\t\tsed -i "s|mavenCentral()|maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }|g" "$f"
+\tdone
+"""
+s = s.replace("termux_step_post_get_source() {\n", "termux_step_post_get_source() {\n" + inject, 1)
+p.write_text(s)
+PYEOF
+fi
+find termux-apps-main -name '*.gradle' -o -name '*.gradle.kts' 2>/dev/null | while read -r f; do
+    sed -i "s|mavenCentral()|maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }|g" "$f"
+done
+# Old SourceForge hosts -> current CDN host
+grep -rl 'prdownloads\.sourceforge\.net' termux-packages-main/packages/*/build.sh 2>/dev/null | \
+    xargs -r sed -i 's|prdownloads\.sourceforge\.net|downloads.sourceforge.net|g'
+
 # App label + version
 sed -i -e 's|>com\.j4k\.terxo<|>Terxo<|g' -e 's|ENTITY TERMUX_APP_NAME "Termux"|ENTITY TERMUX_APP_NAME "Terxo"|' \
     "$RES/values/strings.xml"
@@ -73,6 +97,7 @@ if ! grep -q 'Terxo V0.1 helper' "$BASHRC"; then
         cat scripts/terxo
         echo 'TERXO_EOF'
         echo '  chmod +x "$PREFIX/bin/terxo"'
+        echo '  for c in terxo-setup-storage terxo-info terxo-open terxo-reload-settings terxo-doctor terxo-backup; do ln -sf terxo "$PREFIX/bin/$c"; done'
         echo 'fi'
         echo '[ -f "$HOME/.termux/termux.properties" ] || "$PREFIX/bin/terxo" setup >/dev/null 2>&1 || true'
     } >> "$BASHRC"
