@@ -144,3 +144,10 @@ the upstream Termux project.
   uses `--disable-terminal` (verified flag; all add-ons disabled, so
   no Gradle/APK step); optional build_apk input builds the APK in the
   same run for a coherent bootstrap+repo snapshot.
+- Repository run 50788598425 (2026-12-21) failed in ~2 min: branding
+  apt/root/x11 seds used `#` as delimiter while patterns/replacements
+  contain literal `#` (`echo "# deb ...`), so sed died with unknown
+  option. Fixed: `|` delimiter for apt seds, `@` for root/x11 sed
+  (its pattern has `|` alternation). Tested locally in /tmp against
+  sample upstream apt/root-repo/x11-repo lines: all rewritten to
+  Terxo lines, no `termux.dev/apt` remains, `bash -n` OK.

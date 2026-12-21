@@ -100,10 +100,10 @@ EOF
 TERXO_REPO_URL="https://github.com/J4K-iTeach/Terxo/releases/download/repo/"
 APT_BUILD="termux-packages-main/packages/apt/build.sh"
 if [ -f "$APT_BUILD" ]; then
-    sed -i -E "s#echo \"deb https://packages-cf\.termux\.dev/apt/termux-main/? stable main\"#echo \"deb [trusted=yes] ${TERXO_REPO_URL} ./\"#" "$APT_BUILD"
-    sed -i -E "s#echo \"# deb https://packages\.termux\.dev/apt/termux-main/? stable main\"#echo \"# Terxo repository (flat repo on GitHub Releases)\"#" "$APT_BUILD"
-    sed -i -E "s#echo \"# The main termux repository, with cloudflare cache\"#echo \"# The Terxo repository\"#" "$APT_BUILD"
-    sed -i -E "s#echo \"# The main termux repository, without cloudflare cache\"#echo \"# Powered by J4K iTeach, Inc.\"#" "$APT_BUILD"
+    sed -i -E "s|echo \"deb https://packages-cf\.termux\.dev/apt/termux-main/? stable main\"|echo \"deb [trusted=yes] ${TERXO_REPO_URL} ./\"|" "$APT_BUILD"
+    sed -i -E "s|echo \"# deb https://packages\.termux\.dev/apt/termux-main/? stable main\"|echo \"# Terxo repository (flat repo on GitHub Releases)\"|" "$APT_BUILD"
+    sed -i -E "s|echo \"# The main termux repository, with cloudflare cache\"|echo \"# The Terxo repository\"|" "$APT_BUILD"
+    sed -i -E "s|echo \"# The main termux repository, without cloudflare cache\"|echo \"# Powered by J4K iTeach, Inc.\"|" "$APT_BUILD"
     if grep -q 'termux\.dev/apt' "$APT_BUILD"; then
         echo "[!] apt build.sh still points at official Termux repo; upstream wording changed, fix branding sed" >&2
         grep -n 'termux\.dev/apt' "$APT_BUILD" >&2
@@ -116,7 +116,7 @@ fi
 for repo_pkg in root-repo x11-repo; do
     f="termux-packages-main/packages/$repo_pkg/build.sh"
     [ -f "$f" ] || continue
-    sed -i -E "s#echo \"#? ?deb https://packages(-cf)?\.termux\.dev/apt/termux-(root|x11)/? [^\"]*\"#echo \"# Terxo: official Termux $repo_pkg is not available (built for com.termux)\"#" "$f"
+    sed -i -E "s@echo \"#? ?deb https://packages(-cf)?\.termux\.dev/apt/termux-(root|x11)/? [^\"]*\"@echo \"# Terxo: official Termux $repo_pkg is not available (built for com.termux)\"@" "$f"
     if grep -q 'termux\.dev/apt' "$f"; then
         echo "[!] $repo_pkg build.sh still points at official Termux repo" >&2
         exit 1
