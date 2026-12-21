@@ -48,11 +48,17 @@ Terxo branding lives in `plugins/terxo/`, `branding/`, and
 
 ## Known V0.1 limitations (honest list)
 
-- **No package repository yet.** Official Termux packages are built for
-  `com.termux` and must not be installed into Terxo, so `pkg` is
-  disabled in V0.1 and tools are preinstalled in the bootstrap instead.
-  A Terxo apt repository with rebuilt packages is the next phase;
-  `terxo update` explains this instead of breaking the install.
+- **Package repository (Batch 0, in progress).** Official Termux
+  packages are built for `com.termux` and must not be installed into
+  Terxo. Terxo now builds its own flat apt repository (debs rebuilt for
+  `com.j4k.terxo`, hosted as assets of the fixed `repo` GitHub Release):
+  `deb [trusted=yes] https://github.com/J4K-iTeach/Terxo/releases/download/repo/ ./`
+  `pkg` is kept in the bootstrap, mirror rotation to official Termux
+  mirrors is disabled, and `scripts/make-apt-repo.sh` generates
+  Packages/Packages.gz/Release. The repo is **unsigned for the first
+  test** (`trusted=yes`); GPG signing is required before public
+  announcement. Until the first repo publish + a repo-enabled APK are
+  phone-tested, treat `pkg install` as experimental.
 - **Debug-signed APK.** Each GitHub Actions build uses a fresh debug
   key, so a future Terxo build may not install over this one. Use
   `terxo backup` before reinstalling. A permanent release signing key
@@ -121,3 +127,20 @@ the upstream Termux project.
   Debian sed missed it; x.org timed out. Build #11 sed covers both hosts.
 - Build #11: dash download from git.kernel.org empty (checksum fail).
   Build #12 uses author site gondor.apana.org.au verified sha256.
+- Build #12 succeeded (run 50754696125, 1h52m, 52.9 MB APK) and is
+  installed on Jodey's phone; `pkg install python` there showed pkg was
+  not installed, as designed for V0.1.
+- Repository Batch 0 (2026-12-21, local only, not yet pushed):
+  disable-mirrors.patch now keeps `pkg` (termux-change-repo and official
+  mirrors stay removed); branding points apt sources.list at the Terxo
+  flat repo on GitHub Releases (`releases/download/repo/`, trusted=yes
+  unsigned test) and neutralises root-repo/x11-repo official sources;
+  `scripts/make-apt-repo.sh` indexes debs (Packages/Packages.gz/
+  Packages.xz/Release) with a com.termux poison check, tested locally
+  with dummy aarch64+all debs; `build-repo.yml` workflow (Jodey commits
+  it via GitHub website) builds bootstrap + Batch 1 (nodejs php nmap),
+  collects `termux-packages-main/output/*.deb`, and publishes to the
+  `repo` release with `gh release upload --clobber`. Repo-only mode
+  uses `--disable-terminal` (verified flag; all add-ons disabled, so
+  no Gradle/APK step); optional build_apk input builds the APK in the
+  same run for a coherent bootstrap+repo snapshot.

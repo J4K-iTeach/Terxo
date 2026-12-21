@@ -88,6 +88,41 @@ cat > "$RES/drawable/ic_foreground.xml" <<'EOF'
 </vector>
 EOF
 
+# Terxo apt repository (Batch 0): point apt at the Terxo flat repo hosted
+# as assets of the fixed "repo" GitHub Release, never at official Termux
+# (their debs are built for com.termux). Upstream wording verified
+# 2026-12-21 in termux-packages packages/apt/build.sh:
+#   echo "deb https://packages-cf.termux.dev/apt/termux-main/ stable main"
+#   echo "# deb https://packages.termux.dev/apt/termux-main/ stable main"
+# Unsigned for first test => [trusted=yes]. TODO(signing): generate Terxo
+# GPG key, sign Release in CI, ship public key in termux-keyring, then
+# drop trusted=yes. See REPO-PLAN.md section 4.
+TERXO_REPO_URL="https://github.com/J4K-iTeach/Terxo/releases/download/repo/"
+APT_BUILD="termux-packages-main/packages/apt/build.sh"
+if [ -f "$APT_BUILD" ]; then
+    sed -i -E "s#echo \"deb https://packages-cf\.termux\.dev/apt/termux-main/? stable main\"#echo \"deb [trusted=yes] ${TERXO_REPO_URL} ./\"#" "$APT_BUILD"
+    sed -i -E "s#echo \"# deb https://packages\.termux\.dev/apt/termux-main/? stable main\"#echo \"# Terxo repository (flat repo on GitHub Releases)\"#" "$APT_BUILD"
+    sed -i -E "s#echo \"# The main termux repository, with cloudflare cache\"#echo \"# The Terxo repository\"#" "$APT_BUILD"
+    sed -i -E "s#echo \"# The main termux repository, without cloudflare cache\"#echo \"# Powered by J4K iTeach, Inc.\"#" "$APT_BUILD"
+    if grep -q 'termux\.dev/apt' "$APT_BUILD"; then
+        echo "[!] apt build.sh still points at official Termux repo; upstream wording changed, fix branding sed" >&2
+        grep -n 'termux\.dev/apt' "$APT_BUILD" >&2
+        exit 1
+    fi
+    grep -q 'releases/download/repo/' "$APT_BUILD" || { echo "[!] Terxo repo URL not written into apt build.sh" >&2; exit 1; }
+fi
+# root-repo/x11-repo debs would add official Termux sources if installed
+# from the Terxo repo; neutralise their sources lines the same way.
+for repo_pkg in root-repo x11-repo; do
+    f="termux-packages-main/packages/$repo_pkg/build.sh"
+    [ -f "$f" ] || continue
+    sed -i -E "s#echo \"#? ?deb https://packages(-cf)?\.termux\.dev/apt/termux-(root|x11)/? [^\"]*\"#echo \"# Terxo: official Termux $repo_pkg is not available (built for com.termux)\"#" "$f"
+    if grep -q 'termux\.dev/apt' "$f"; then
+        echo "[!] $repo_pkg build.sh still points at official Termux repo" >&2
+        exit 1
+    fi
+done
+
 # Install the `terxo` helper command on first shell start via bash.bashrc.
 # (V0.1 has no Terxo apt repository yet, so the helper ships in bootstrap
 # through the bash package instead of its own .deb.)
@@ -107,6 +142,8 @@ if ! grep -q 'Terxo V0.1 helper' "$BASHRC"; then
         echo 'for c in terxo-setup-storage terxo-info terxo-open terxo-reload-settings terxo-doctor terxo-backup terox terox-setup-storage terox-info terox-open terox-doctor terox-backup; do ln -sf terxo "$PREFIX/bin/$c"; done'
         echo 'for f in "$PREFIX"/bin/termux-*; do [ -e "$f" ] && mv -f "$f" "$PREFIX/bin/terxo-${f##*termux-}"; done'
         echo 'sed -i "s/termux-setup-package-manager/terxo-setup-package-manager/g" "$PREFIX"/lib/python*/debpython/files.py 2>/dev/null || true'
+        echo 'sed -i "s/termux-setup-package-manager/terxo-setup-package-manager/g" "$PREFIX/bin/pkg" 2>/dev/null || true'
+        echo 'export TERMUX_PKG_NO_MIRROR_SELECT=1 # Terxo: never rotate to official Termux mirrors'
         echo '[ -f "$HOME/.termux/termux.properties" ] || "$PREFIX/bin/terxo" setup >/dev/null 2>&1 || true'
     } >> "$BASHRC"
 fi
