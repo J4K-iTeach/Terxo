@@ -106,3 +106,11 @@ the upstream Termux project.
 - Build #8 fixes from first phone test: V0.1 (BETA) labeling, icon shrunk
   into adaptive safe zone (T was cropped), terox-* aliases added,
   termux-setup-package-manager restored (py3compile postinst errors).
+- Build #8 failed: pixman download timed out from www.x.org. Build #9:
+  pixman from deb.debian.org (same file, SHA256 verified identical),
+  terxo-* aliases for every termux-* command, more preinstalled
+  packages (vim, tmux, htop, jq, file, rsync, make).
+- Build #9 also: all termux-* commands renamed to terxo-* (no termux-
+  names left), forest-green theme matching logo (terminal colors +
+  settings primary), Donate (Coming Soon), Terxo plugin names,
+  formal welcome by J4K iTeach.

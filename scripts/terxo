@@ -104,17 +104,41 @@ extra-keys = [['ESC','TAB','CTRL','ALT','-','|','HOME','UP','END','PGUP'],['DEL'
 EOF
         say "Extra-keys row applied. Restart Terxo to see it."
     fi
+    cat > "$HOME_DIR/.termux/colors.properties" <<'EOF'
+# Terxo theme (matches Bold T logo)
+background=#0B3D2E
+foreground=#FFFFFF
+cursor=#2EE66B
+color0=#072A20
+color1=#FF6B6B
+color2=#2EE66B
+color3=#FFD93D
+color4=#4D96FF
+color5=#C77DFF
+color6=#4ECDC4
+color7=#FFFFFF
+color8=#5A7D6E
+color9=#FF8E8E
+color10=#5CFF8F
+color11=#FFE66D
+color12=#7AB3FF
+color13=#DDA0FF
+color14=#7FE7DC
+color15=#FFFFFF
+EOF
     motd="$PREFIX_DIR/etc/motd"
     if [ -d "$PREFIX_DIR/etc" ]; then
         cat > "$motd" <<'EOF'
-Welcome to Terxo V0.1 (BETA) — Terminal, upgraded.
+Welcome to Terxo V0.1 (BETA).
+Powered by J4K iTeach, Inc.
 Based on the open-source Termux project.
 
 Quick commands:
-  terxo doctor    Check this installation
-  terxo tools     Show preinstalled tools
-  terxo backup    Back up your home folder
-  terxo help      All Terxo commands
+  terxo doctor          Check this installation
+  terxo-setup-storage   Link shared storage
+  terxo tools           Show preinstalled tools
+  terxo backup          Back up your home folder
+  terxo help            All Terxo commands
 EOF
         say "Welcome message applied."
     fi

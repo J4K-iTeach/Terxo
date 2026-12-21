@@ -17,7 +17,7 @@ echo "[*] Applying Terxo branding"
 # building openssh. Sed (not patch) so upstream URL wording changes
 # do not silently break the fix.
 for f in termux-packages-main/packages/libpixman/build.sh; do
-    [ -f "$f" ] && sed -i 's|https://www\.cairographics\.org/releases/|https://www.x.org/releases/individual/lib/|; s|https://cairographics\.org/releases/|https://www.x.org/releases/individual/lib/|' "$f"
+    [ -f "$f" ] && sed -i -E 's|https://(www\.)?cairographics\.org/releases/pixman-\$\{TERMUX_PKG_VERSION\}\.tar\.gz|https://deb.debian.org/debian/pool/main/p/pixman/pixman_${TERMUX_PKG_VERSION}.orig.tar.gz|' "$f"
 done
 for f in termux-packages-main/packages/krb5/build.sh; do
     [ -f "$f" ] && sed -i 's|https://web\.mit\.edu/kerberos/dist/|https://kerberos.org/dist/|' "$f"
@@ -56,6 +56,11 @@ grep -rl 'prdownloads\.sourceforge\.net' termux-packages-main/packages/*/build.s
 sed -i -e 's|>com\.j4k\.terxo<|>Terxo<|g' -e 's|ENTITY TERMUX_APP_NAME "Termux"|ENTITY TERMUX_APP_NAME "Terxo"|' \
     "$RES/values/strings.xml"
 sed -i -E 's|versionName "[^"]+"|versionName "0.1.0-beta"|' "$APP/app/build.gradle"
+sed -i -e 's|>Donate<|>Donate (Coming Soon)<|' -e 's|Termux:|Terxo:|g' -e 's|Add termux debug info|Add Terxo debug info|' "$RES/values/strings.xml"
+# Theme matching logo: forest green primary
+grep -q 'terxo_primary' "$RES/values/colors.xml" || sed -i 's|</resources>|    <color name="terxo_primary">#0B3D2E</color>\n    <color name="terxo_accent">#2EE66B</color>\n</resources>|' "$RES/values/colors.xml"
+sed -i 's|@color/black|@color/terxo_primary|g' "$RES/values/themes.xml" 2>/dev/null || true
+find "$APP" -path '*/res/values/themes.xml' -exec sed -i 's|@color/red_400|#0B3D2E|g; s|@color/red_800|#072A20|g' {} + 2>/dev/null || true
 
 # Launcher icons (Bold T Cursor), generated so the repo needs no binaries
 python3 scripts/generate_icons.py "$RES"
@@ -100,6 +105,8 @@ if ! grep -q 'Terxo V0.1 helper' "$BASHRC"; then
         echo '  for c in terxo-setup-storage terxo-info terxo-open terxo-reload-settings terxo-doctor terxo-backup terox terox-setup-storage terox-info terox-open terox-doctor terox-backup; do ln -sf terxo "$PREFIX/bin/$c"; done'
         echo 'fi'
         echo 'for c in terxo-setup-storage terxo-info terxo-open terxo-reload-settings terxo-doctor terxo-backup terox terox-setup-storage terox-info terox-open terox-doctor terox-backup; do ln -sf terxo "$PREFIX/bin/$c"; done'
+        echo 'for f in "$PREFIX"/bin/termux-*; do [ -e "$f" ] && mv -f "$f" "$PREFIX/bin/terxo-${f##*termux-}"; done'
+        echo 'sed -i "s/termux-setup-package-manager/terxo-setup-package-manager/g" "$PREFIX"/lib/python*/debpython/files.py 2>/dev/null || true'
         echo '[ -f "$HOME/.termux/termux.properties" ] || "$PREFIX/bin/terxo" setup >/dev/null 2>&1 || true'
     } >> "$BASHRC"
 fi

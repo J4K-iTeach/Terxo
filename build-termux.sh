@@ -93,7 +93,7 @@ while (($# > 0)); do
             ;;
         -a|--add)
             if [ $# -gt 1 ] && [ -n "$2" ] && [[ $2 != -* ]]; then
-                ADDITIONAL_PACKAGES+=",$2"
+                ADDITIONAL_PACKAGES+=",$2,vim,tmux,htop,jq,file,rsync,make" # TERXO_EXTRA_PACKAGES
                 shift 1
             else
                 echo "[!] Option '--add' requires an argument."
