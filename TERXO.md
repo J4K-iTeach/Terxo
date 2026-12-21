@@ -119,3 +119,5 @@ the upstream Termux project.
   @color/terxo_primary references.
 - Build #10: pixman patch rewrote URL to x.org before branding sed, so
   Debian sed missed it; x.org timed out. Build #11 sed covers both hosts.
+- Build #11: dash download from git.kernel.org empty (checksum fail).
+  Build #12 uses author site gondor.apana.org.au verified sha256.

@@ -112,3 +112,9 @@ if ! grep -q 'Terxo V0.1 helper' "$BASHRC"; then
 fi
 
 echo "[*] Terxo branding applied"
+# dash: git.kernel.org snapshot returned empty file in Build #11.
+# Use upstream author site (verified sha256 for 0.5.13.6).
+if grep -q '0.5.13.6' termux-packages-main/packages/dash/build.sh 2>/dev/null; then
+  sed -i -E 's#https://git\.kernel\.org/pub/scm/utils/dash/dash\.git/snapshot/dash-\$\{TERMUX_PKG_VERSION\}\.tar\.gz#http://gondor.apana.org.au/~herbert/dash/files/dash-${TERMUX_PKG_VERSION}.tar.gz#' termux-packages-main/packages/dash/build.sh
+  sed -i -E 's#^(TERMUX_PKG_SHA256=).*#\126aac476f476cef391c600cb064417d82a5465d8fc7c4fd56158c276e86538c1#' termux-packages-main/packages/dash/build.sh
+fi
