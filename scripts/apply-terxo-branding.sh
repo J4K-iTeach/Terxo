@@ -17,7 +17,7 @@ echo "[*] Applying Terxo branding"
 # building openssh. Sed (not patch) so upstream URL wording changes
 # do not silently break the fix.
 for f in termux-packages-main/packages/libpixman/build.sh; do
-    [ -f "$f" ] && sed -i -E 's|https://(www\.)?cairographics\.org/releases/pixman-\$\{TERMUX_PKG_VERSION\}\.tar\.gz|https://deb.debian.org/debian/pool/main/p/pixman/pixman_${TERMUX_PKG_VERSION}.orig.tar.gz|' "$f"
+    [ -f "$f" ] && sed -i -E 's#https://((www\.)?cairographics\.org/releases|www\.x\.org/releases/individual/lib)/pixman-\$\{TERMUX_PKG_VERSION\}\.tar\.gz#https://deb.debian.org/debian/pool/main/p/pixman/pixman_${TERMUX_PKG_VERSION}.orig.tar.gz#' "$f"
 done
 for f in termux-packages-main/packages/krb5/build.sh; do
     [ -f "$f" ] && sed -i 's|https://web\.mit\.edu/kerberos/dist/|https://kerberos.org/dist/|' "$f"

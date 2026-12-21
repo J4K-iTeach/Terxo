@@ -117,3 +117,5 @@ the upstream Termux project.
 - Build #9: bootstrap completed (pixman Debian mirror worked), failed at
   app resource linking: raw hex in themes.xml. Build #10 uses
   @color/terxo_primary references.
+- Build #10: pixman patch rewrote URL to x.org before branding sed, so
+  Debian sed missed it; x.org timed out. Build #11 sed covers both hosts.
