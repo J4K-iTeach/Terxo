@@ -1,0 +1,98 @@
+# Terxo apt repository build (Batch 0 + Batch 1)
+# Jodey: commit this file as .github/workflows/build-repo.yml in
+# J4K-iTeach/Terxo via the GitHub website (Muse's GitHub App has no
+# workflows permission, same as build-termux.yml).
+# Then: Actions tab -> "Build Terxo Repository" -> Run workflow.
+name: Build Terxo Repository
+
+on:
+  workflow_dispatch:
+    inputs:
+      extra_packages:
+        description: "Extra packages to build as .deb (space-separated)."
+        required: false
+        default: "nodejs php nmap"
+      build_apk:
+        description: "Also build the Terxo APK in this same run (coherent bootstrap+repo snapshot)."
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-repo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+
+      - name: Install repo metadata tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apt-utils dpkg-dev
+
+      - name: Build bootstrap packages (repo-only unless build_apk)
+        env:
+          ADD_PACKAGES: git,python,openssh,nano,curl,wget,zip,unzip,proot-distro,tree
+          BUILD_APK: ${{ github.event.inputs.build_apk }}
+        run: |
+          DISABLE_TERMINAL_FLAG="--disable-terminal"
+          if [ "$BUILD_APK" = "true" ]; then
+            DISABLE_TERMINAL_FLAG=""
+          fi
+          bash build-termux.sh \
+            --name com.j4k.terxo \
+            --type f-droid \
+            --architectures aarch64 \
+            --add "$ADD_PACKAGES" \
+            --plugin terxo \
+            $DISABLE_TERMINAL_FLAG \
+            --disable-tasker \
+            --disable-float \
+            --disable-widget \
+            --disable-api \
+            --disable-boot \
+            --disable-styling \
+            --disable-gui \
+            --disable-x11
+
+      - name: Build extra packages (Batch 1)
+        env:
+          EXTRA_PACKAGES: ${{ github.event.inputs.extra_packages || 'nodejs php nmap' }}
+        run: |
+          cd termux-packages-main
+          # No -I flag: dependencies must build from source for the
+          # com.j4k.terxo prefix, never download official com.termux debs.
+          scripts/run-docker.sh ./build-package.sh -a aarch64 $EXTRA_PACKAGES
+
+      - name: Collect debs and generate repository metadata
+        run: |
+          ls termux-packages-main/output/*.deb | wc -l
+          bash scripts/make-apt-repo.sh termux-packages-main/output repo-out
+          ls -lh repo-out | head -30
+          du -sh repo-out
+
+      - name: Upload APK artifact (only when build_apk)
+        if: ${{ github.event.inputs.build_apk == 'true' }}
+        uses: actions/upload-artifact@v4.6.0
+        with:
+          name: Terxo V0.1 APK
+          path: |
+            ./*.apk
+          if-no-files-found: error
+
+      - name: Publish flat repository to GitHub Release "repo"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view repo >/dev/null 2>&1; then
+            gh release create repo \
+              --title "Terxo Repository" \
+              --notes "Terxo flat apt repository (aarch64). Do not download manually; Terxo pkg uses this automatically. Powered by J4K iTeach, Inc."
+          fi
+          gh release upload repo repo-out/* --clobber
+          echo "Repository published:"
+          echo "deb [trusted=yes] https://github.com/J4K-iTeach/Terxo/releases/download/repo/ ./"
