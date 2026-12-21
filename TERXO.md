@@ -114,3 +114,6 @@ the upstream Termux project.
   names left), forest-green theme matching logo (terminal colors +
   settings primary), Donate (Coming Soon), Terxo plugin names,
   formal welcome by J4K iTeach.
+- Build #9: bootstrap completed (pixman Debian mirror worked), failed at
+  app resource linking: raw hex in themes.xml. Build #10 uses
+  @color/terxo_primary references.

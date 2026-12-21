@@ -58,9 +58,9 @@ sed -i -e 's|>com\.j4k\.terxo<|>Terxo<|g' -e 's|ENTITY TERMUX_APP_NAME "Termux"|
 sed -i -E 's|versionName "[^"]+"|versionName "0.1.0-beta"|' "$APP/app/build.gradle"
 sed -i -e 's|>Donate<|>Donate (Coming Soon)<|' -e 's|Termux:|Terxo:|g' -e 's|Add termux debug info|Add Terxo debug info|' "$RES/values/strings.xml"
 # Theme matching logo: forest green primary
-grep -q 'terxo_primary' "$RES/values/colors.xml" || sed -i 's|</resources>|    <color name="terxo_primary">#0B3D2E</color>\n    <color name="terxo_accent">#2EE66B</color>\n</resources>|' "$RES/values/colors.xml"
+grep -q 'terxo_primary' "$RES/values/colors.xml" || sed -i 's|</resources>|    <color name="terxo_primary">#0B3D2E</color>\n    <color name="terxo_accent">#2EE66B</color>\n    <color name="terxo_primary_dark">#072A20</color>\n</resources>|' "$RES/values/colors.xml"
 sed -i 's|@color/black|@color/terxo_primary|g' "$RES/values/themes.xml" 2>/dev/null || true
-find "$APP" -path '*/res/values/themes.xml' -exec sed -i 's|@color/red_400|#0B3D2E|g; s|@color/red_800|#072A20|g' {} + 2>/dev/null || true
+find "$APP" -path '*/res/values/themes.xml' -exec sed -i 's|@color/red_400|@color/terxo_primary|g; s|@color/red_800|@color/terxo_primary_dark|g' {} + 2>/dev/null || true
 
 # Launcher icons (Bold T Cursor), generated so the repo needs no binaries
 python3 scripts/generate_icons.py "$RES"
