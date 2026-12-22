@@ -1,11 +1,11 @@
 #!/bin/sh
-# Terxo V0.1 helper command.
+# Terxo V0.2 helper command.
 # Safe by default: it never runs the official Termux package repository
 # against a Terxo (com.j4k.terxo) prefix, because official packages are
 # built for /data/data/com.termux and would break this installation.
 set -eu
 
-TERXO_VERSION="0.1.0-beta"
+TERXO_VERSION="0.2.0-beta"
 PREFIX_DIR="${PREFIX:-/data/data/com.j4k.terxo/files/usr}"
 HOME_DIR="${HOME:-/data/data/com.j4k.terxo/files/home}"
 
@@ -29,7 +29,8 @@ repo_ready() {
 
 cmd_help() {
     cat <<'EOF'
-Terxo V0.1 (BETA) — Terminal, upgraded.
+Terxo V0.2 (BETA)
+Powered by J4K iTeach, Inc.
 
 Usage: terxo <command>
 
@@ -38,6 +39,15 @@ Usage: terxo <command>
   info             Device, Android and Terxo info
   open <url|file>  Open a link or file with an Android app
   reload-settings  Reload Terxo settings without restarting
+  api <url>        Fast API test (GET/POST, pretty JSON, timing)
+  py <cmd>         Python power: venv, install <pkg>, run <file>
+  serve [port]     Instant local server (default 8000)
+  net              IP + connection speed check
+  bot <name>       New Telegram bot project (ready template)
+  new <name>       New Python project (folders ready)
+  dl <link>        Download video/music (yt-dlp)
+  share [port]     Share this folder via link (same WiFi)
+  qr <text>        Make a QR code image
   doctor           Check this Terxo installation
   tools            Show preinstalled tools
   update           Update packages (needs the Terxo package repository)
@@ -58,7 +68,7 @@ cmd_doctor() {
     say "  Home    : $HOME_DIR"
     if [ -d "$PREFIX_DIR" ]; then say "  Prefix folder: OK"; else warn "prefix folder not found"; fi
     if [ -d "$HOME_DIR" ]; then say "  Home folder  : OK"; else warn "home folder not found"; fi
-    for tool in bash git python3 nano curl wget ssh zip unzip; do
+    for tool in bash git python3 node php nmap nano vim tmux jq curl wget ssh zip unzip; do
         if command -v "$tool" >/dev/null 2>&1; then
             say "  $tool: installed"
         else
@@ -74,8 +84,10 @@ cmd_doctor() {
 }
 
 cmd_tools() {
-    say "Preinstalled in Terxo V0.1 (planned bootstrap):"
-    say "  git, python, openssh, nano, curl, wget, zip, unzip, proot-distro"
+    say "Preinstalled in Terxo V0.2:"
+    say "  git, python, openssh, nano, vim, tmux, htop, jq, curl, wget,"
+    say "  zip, unzip, proot-distro, tree, file, rsync, make"
+    say "Install more from the Terxo repository: pkg install nodejs php nmap"
     say "Run 'terxo doctor' to see what is installed on this device."
 }
 
@@ -94,54 +106,246 @@ cmd_update() {
 cmd_setup() {
     mkdir -p "$HOME_DIR/.termux"
     props="$HOME_DIR/.termux/termux.properties"
-    if [ -f "$props" ] && grep -q 'Terxo V0.1' "$props"; then
+    if [ -f "$props" ] && grep -q 'Terxo V0.2' "$props"; then
         say "Terxo settings already applied."
     else
         cat >> "$props" <<'EOF'
 
-# Terxo V0.1
-extra-keys = [['ESC','TAB','CTRL','ALT','-','|','HOME','UP','END','PGUP'],['DEL','/','~','_','LEFT','DOWN','RIGHT','PGDN']]
+# Terxo V0.2
+extra-keys = [['ESC','TAB','CTRL','ALT','-','|','HOME',{key:'UP',display:'↑'},'END'],[{key:'DEL',display:'⌫'},'/','~','_',{key:'LEFT',display:'←'},{key:'DOWN',display:'↓'},{key:'RIGHT',display:'→'},'PGDN'],[{macro:'CTRL c',display:'^C'},{macro:'CTRL d',display:'^D'},{macro:'CTRL z',display:'^Z'},{macro:'CTRL l',display:'CLEAR'},'F1','F2','F3','F4']]
+extra-keys-text-all-caps = true
+extra-keys-style = arrows-all
+terminal-cursor-blink-rate = 0
+terminal-transcript-rows = 6000
+terminal-cursor-style = block
+use-black-ui = true
+enforce-char-based-input = false
+bell-character = ignore
 EOF
         say "Extra-keys row applied. Restart Terxo to see it."
     fi
     cat > "$HOME_DIR/.termux/colors.properties" <<'EOF'
 # Terxo theme (matches Bold T logo)
-background=#0B3D2E
-foreground=#FFFFFF
+background=#1F1E1D
+foreground=#F5F4F0
 cursor=#2EE66B
-color0=#072A20
+color0=#2A2A28
 color1=#FF6B6B
 color2=#2EE66B
 color3=#FFD93D
 color4=#4D96FF
 color5=#C77DFF
 color6=#4ECDC4
-color7=#FFFFFF
-color8=#5A7D6E
+color7=#F5F4F0
+color8=#8A8782
 color9=#FF8E8E
 color10=#5CFF8F
 color11=#FFE66D
 color12=#7AB3FF
 color13=#DDA0FF
 color14=#7FE7DC
-color15=#FFFFFF
+color15=#F5F4F0
 EOF
+    mkdir -p "$HOME_DIR/my-tools"
+    if [ ! -f "$HOME_DIR/my-tools/hello.py" ]; then
+        cat > "$HOME_DIR/my-tools/hello.py" <<'PYEOF'
+print("Hello from My Tools on Terxo.")
+PYEOF
+    fi
     motd="$PREFIX_DIR/etc/motd"
     if [ -d "$PREFIX_DIR/etc" ]; then
         cat > "$motd" <<'EOF'
-Welcome to Terxo V0.1 (BETA).
+Welcome to Terxo V0.2 (BETA).
 Powered by J4K iTeach, Inc.
-Based on the open-source Termux project.
+
+Your terminal is ready.
 
 Quick commands:
   terxo doctor          Check this installation
-  terxo-setup-storage   Link shared storage
   terxo tools           Show preinstalled tools
+  terxo api <url>       Test an API endpoint
+  terxo py install <p>  Install a Python package
+  terxo bot <name>      Create a Telegram bot
+  terxo new <name>      Create a new project
   terxo backup          Back up your home folder
-  terxo help            All Terxo commands
+  terxo help            Show all Terxo commands
+
+Packages:
+  pkg update            Update the package list
+  pkg install <name>    Install a package
+  pkg search <name>     Search for a package
+  pkg upgrade           Upgrade installed packages
+
+Tips:
+  terxo-setup-storage   Allow access to phone storage
+  Long-press the terminal for more tools.
+  Type terxo help to see everything Terxo can do.
 EOF
         say "Welcome message applied."
     fi
+    if ! grep -q 'Terxo V0.2 aliases' "$HOME_DIR/.bashrc" 2>/dev/null; then
+        cat >> "$HOME_DIR/.bashrc" <<'EOF'
+
+# Terxo V0.2 aliases
+alias py='python3'
+alias pip='pip3'
+alias ll='ls -la'
+alias api='terxo api'
+alias serve='terxo serve'
+export PYTHONDONTWRITEBYTECODE=0
+export PIP_DISABLE_PIP_VERSION_CHECK=1
+export PYTHONOPTIMIZE=1
+export UV_SYSTEM_PYTHON=1
+EOF
+        say "Aliases applied (py, pip, ll, api, serve)."
+    fi
+}
+
+cmd_api() {
+    # terxo api <url> | terxo api POST <url> '<json>'
+    method="GET"; url="${1:-}"; data=""
+    case "$url" in GET|POST|PUT|PATCH|DELETE) method="$url"; url="${2:-}"; data="${3:-}";; esac
+    [ -n "$url" ] || { warn "usage: terxo api [GET|POST|PUT|DELETE] <url> [json]"; return 1; }
+    tmp=$(mktemp)
+    if [ -n "$data" ]; then
+        code=$(curl -sS --http2 --compressed -o "$tmp" -w '%{http_code} %{time_total}' -X "$method" -H 'Content-Type: application/json' -d "$data" "$url") || { rm -f "$tmp"; return 1; }
+    else
+        code=$(curl -sS --http2 --compressed -o "$tmp" -w '%{http_code} %{time_total}' -X "$method" "$url") || { rm -f "$tmp"; return 1; }
+    fi
+    if command -v jq >/dev/null 2>&1 && jq . "$tmp" >/dev/null 2>&1; then jq . "$tmp"; else cat "$tmp"; echo; fi
+    rm -f "$tmp"
+    say "-- $method $url -> HTTP ${code%% *} in ${code##* }s"
+}
+
+cmd_py() {
+    case "${1:-help}" in
+        venv) python3 -m venv "${2:-.venv}" && say "venv ready: source ${2:-.venv}/bin/activate" ;;
+        install) shift; if command -v uv >/dev/null 2>&1; then uv pip install --system --break-system-packages "$@"; else pip3 install --prefer-binary "$@"; fi ;;
+        run) shift; python3 -u "$@" ;;
+        *) say "usage: terxo py venv [dir] | install <pkg> | run <file.py>" ;;
+    esac
+}
+
+cmd_serve() {
+    port="${1:-8000}"
+    say "Serving $(pwd) at http://127.0.0.1:$port (CTRL+C to stop)"
+    python3 -m http.server "$port"
+}
+
+cmd_net() {
+    say "Public IP: $(curl -sS --max-time 10 https://api.ipify.org 2>/dev/null || echo unknown)"
+    curl -sS -o /dev/null --max-time 20 -w 'Download test: %{speed_download} bytes/s, total %{time_total}s\n' https://speed.cloudflare.com/__down?bytes=5000000 || warn "speed test failed"
+}
+
+cmd_bot() {
+    name="${1:-mybot}"; mkdir -p "$name"; cd "$name" || return 1
+    cat > bot.py <<'PYEOF'
+# Terxo Telegram bot template - Powered by J4K iTeach, Inc.
+import os
+from telegram import Update
+from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
+
+TOKEN = os.environ.get("BOT_TOKEN", "PUT_YOUR_TOKEN_HERE")
+
+async def start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("Hello! Bot is running on Terxo.")
+
+async def echo(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(update.message.text)
+
+def main():
+    app = Application.builder().token(TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, echo))
+    print("Bot running... CTRL+C to stop")
+    app.run_polling()
+
+if __name__ == "__main__":
+    main()
+PYEOF
+    printf 'python-telegram-bot\n' > requirements.txt
+    say "Bot project ready: $name/"
+    say "Next: cd $name && terxo py install -r requirements.txt"
+    say "Then: BOT_TOKEN=your_token python3 bot.py"
+}
+
+cmd_new() {
+    name="${1:-project}"; mkdir -p "$name/src" "$name/tests"; cd "$name" || return 1
+    printf '# %s\nPowered by J4K iTeach, Inc.\n' "$name" > README.md
+    printf 'def main():\n    print("Hello from %s on Terxo")\n\nif __name__ == "__main__":\n    main()\n' "$name" > src/main.py
+    : > requirements.txt; printf '__pycache__/\n.venv/\n' > .gitignore
+    say "Project ready: $name/ (src/main.py, tests/, README.md)"
+    say "Run: python3 $name/src/main.py"
+}
+
+cmd_dl() {
+    [ -n "${1:-}" ] || { warn "usage: terxo dl <link>"; return 1; }
+    command -v yt-dlp >/dev/null 2>&1 || { say "Installing yt-dlp first time..."; pip3 install -q yt-dlp || return 1; }
+    mkdir -p "$HOME_DIR/storage/downloads" 2>/dev/null || true
+    yt-dlp -P "$HOME_DIR/storage/downloads" "$1"
+}
+
+cmd_share() {
+    port="${1:-8000}"
+    ip=$(python3 -c 'import socket; s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); s.connect(("8.8.8.8",80)); print(s.getsockname()[0])' 2>/dev/null || echo "your-phone-ip")
+    say "Sharing $(pwd)"
+    say "Open on other device (same WiFi): http://$ip:$port"
+    say "CTRL+C to stop"
+    python3 -m http.server "$port" --bind 0.0.0.0
+}
+
+cmd_perf() {
+    echo "Terxo performance mode:"
+    echo "  Cursor blink: off (less redraw)"
+    echo "  Scrollback: 6000 rows (balanced)"
+    echo "  Bell: ignored"
+    echo "  Python: PYTHONOPTIMIZE on, uv when available"
+    echo "  API: HTTP/2 + compression"
+    rm -rf "$HOME_DIR/.cache/pip" 2>/dev/null
+    say "Cache cleared. Terminal ready."
+}
+
+cmd_mytools() {
+    dir="$HOME_DIR/my-tools"
+    mkdir -p "$dir"
+    case "${1:-list}" in
+        add)
+            [ -n "${2:-}" ] || { warn "usage: terxo mytools add <file.py>"; return 1; }
+            [ -f "$2" ] || { warn "file not found: $2"; return 1; }
+            cp "$2" "$dir/"
+            say "Added to My Tools: $(basename "$2")"
+            ;;
+        run)
+            [ -n "${2:-}" ] || { warn "usage: terxo mytools run <name.py>"; return 1; }
+            f="$dir/$2"; [ -f "$f" ] || f="$dir/$2.py"
+            [ -f "$f" ] || { warn "tool not found: $2"; return 1; }
+            shift 2; python3 "$f" "$@"
+            ;;
+        folder) cd "$dir" && pwd && ls -la ;;
+        list|*)
+            echo "My Tools ($dir):"
+            found=0
+            for f in "$dir"/*.py; do
+                [ -e "$f" ] || continue
+                found=1; echo "  $(basename "$f")"
+            done
+            [ "$found" = 1 ] || echo "  (empty - add one: terxo mytools add <file.py>)"
+            echo "Run: terxo mytools run <name.py>"
+            ;;
+    esac
+}
+
+cmd_qr() {
+    [ -n "${1:-}" ] || { warn "usage: terxo qr <text-or-link>"; return 1; }
+    out="$HOME_DIR/terxo-qr.png"
+    python3 - "$1" "$out" <<'PYEOF' || { warn "qr failed"; return 1; }
+import sys, urllib.parse, urllib.request
+text, out = sys.argv[1], sys.argv[2]
+url = "https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=" + urllib.parse.quote(text)
+urllib.request.urlretrieve(url, out)
+print("QR saved:", out)
+PYEOF
+    cmd_open "$out" || true
 }
 
 cmd_backup() {
@@ -237,11 +441,32 @@ case "$(basename "$0")" in
     terxo-reload-settings) cmd_reload_settings; exit $? ;;
     terxo-doctor|terox-doctor) cmd_doctor; exit $? ;;
     terxo-backup|terox-backup) cmd_backup; exit $? ;;
+    terxo-api) shift 0; cmd_api "$@"; exit $? ;;
+    terxo-py) shift 0; cmd_py "$@"; exit $? ;;
+    terxo-serve) shift 0; cmd_serve "$@"; exit $? ;;
+    terxo-net) cmd_net; exit $? ;;
+    terxo-bot) shift 0; cmd_bot "$@"; exit $? ;;
+    terxo-new) shift 0; cmd_new "$@"; exit $? ;;
+    terxo-dl) shift 0; cmd_dl "$@"; exit $? ;;
+    terxo-share) shift 0; cmd_share "$@"; exit $? ;;
+    terxo-qr) shift 0; cmd_qr "$@"; exit $? ;;
+    terxo-mytools) shift 0; cmd_mytools "$@"; exit $? ;;
 esac
 
 case "${1:-help}" in
     help|-h|--help) cmd_help ;;
     version|-v|--version) cmd_version ;;
+    api) shift; cmd_api "$@" ;;
+    py) shift; cmd_py "$@" ;;
+    serve) shift; cmd_serve "$@" ;;
+    net) cmd_net ;;
+    bot) shift; cmd_bot "$@" ;;
+    new) shift; cmd_new "$@" ;;
+    dl) shift; cmd_dl "$@" ;;
+    share) shift; cmd_share "$@" ;;
+    qr) shift; cmd_qr "$@" ;;
+    mytools) shift; cmd_mytools "$@" ;;
+    perf) shift; cmd_perf "$@" ;;
     doctor) cmd_doctor ;;
     tools) cmd_tools ;;
     update) cmd_update ;;

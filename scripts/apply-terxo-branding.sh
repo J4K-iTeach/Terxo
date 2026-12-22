@@ -55,10 +55,10 @@ grep -rl 'prdownloads\.sourceforge\.net' termux-packages-main/packages/*/build.s
 # App label + version
 sed -i -e 's|>com\.j4k\.terxo<|>Terxo<|g' -e 's|ENTITY TERMUX_APP_NAME "Termux"|ENTITY TERMUX_APP_NAME "Terxo"|' \
     "$RES/values/strings.xml"
-sed -i -E 's|versionName "[^"]+"|versionName "0.1.0-beta"|' "$APP/app/build.gradle"
-sed -i -e 's|>Donate<|>Donate (Coming Soon)<|' -e 's|Termux:|Terxo:|g' -e 's|Add termux debug info|Add Terxo debug info|' "$RES/values/strings.xml"
+sed -i -E 's|versionName "[^"]+"|versionName "0.2.0-beta"|' "$APP/app/build.gradle"
+sed -i -e 's|>Donate<|>Donate (Coming Soon)<|' -e 's|Termux|Terxo|g' -e 's|Add termux debug info|Add Terxo debug info|' "$RES/values/strings.xml"
 # Theme matching logo: forest green primary
-grep -q 'terxo_primary' "$RES/values/colors.xml" || sed -i 's|</resources>|    <color name="terxo_primary">#0B3D2E</color>\n    <color name="terxo_accent">#2EE66B</color>\n    <color name="terxo_primary_dark">#072A20</color>\n</resources>|' "$RES/values/colors.xml"
+grep -q 'terxo_primary' "$RES/values/colors.xml" || sed -i 's|</resources>|    <color name="terxo_primary">#1F1E1D</color>\n    <color name="terxo_accent">#2EE66B</color>\n    <color name="terxo_primary_dark">#171716</color>\n</resources>|' "$RES/values/colors.xml"
 sed -i 's|@color/black|@color/terxo_primary|g' "$RES/values/themes.xml" 2>/dev/null || true
 find "$APP" -path '*/res/values/themes.xml' -exec sed -i 's|@color/red_400|@color/terxo_primary|g; s|@color/red_800|@color/terxo_primary_dark|g' {} + 2>/dev/null || true
 
@@ -82,11 +82,185 @@ cat > "$RES/drawable/ic_foreground.xml" <<'EOF'
     android:width="108dp" android:height="108dp"
     android:viewportWidth="1024" android:viewportHeight="1024">
     <path android:fillColor="#FFFFFF"
-        android:pathData="M270,300 h484 v120 h-484 z M455,420 h115 v325 h-115 z"/>
+        android:pathData="M325,349 h390 v94 h-390 z M468,443 h90 v253 h-90 z"/>
     <path android:fillColor="#2EE66B"
-        android:pathData="M625,645 h145 v100 h-145 z"/>
+        android:pathData="M602,618 h113 v78 h-113 z"/>
 </vector>
 EOF
+
+# Terxo menu icons (clean line style)
+cat > "$RES/drawable/ic_terxo_doctor.xml" <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960"><group android:translateY="960"><path android:fillColor="#2EE66B" android:pathData="M420-440v60q0 17 11.5 28.5T460-340h40q17 0 28.5-11.5T540-380v-60h60q17 0 28.5-11.5T640-480v-40q0-17-11.5-28.5T600-560h-60v-60q0-17-11.5-28.5T500-660h-40q-17 0-28.5 11.5T420-620v60h-60q-17 0-28.5 11.5T320-520v40q0 17 11.5 28.5T360-440h60Zm47 355q-6-1-12-3-135-45-215-166.5T160-516v-189q0-25 14.5-45t37.5-29l240-90q14-5 28-5t28 5l240 90q23 9 37.5 29t14.5 45v189q0 140-80 261.5T505-88q-6 2-12 3t-13 1q-7 0-13-1Zm13-79q104-33 172-132t68-220v-189l-240-90-240 90v189q0 121 68 220t172 132Zm0-316Z"/></group></vector>
+EOF
+cat > "$RES/drawable/ic_terxo_update.xml" <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960"><group android:translateY="960"><path android:fillColor="#2EE66B" android:pathData="M280-40q-33 0-56.5-23.5T200-120v-720q0-33 23.5-56.5T280-920h400q33 0 56.5 23.5T760-840v124q18 7 29 22t11 34v80q0 19-11 34t-29 22v404q0 33-23.5 56.5T680-40H280Zm0-80h400v-720H280v720Zm0 0v-720 720Zm215-219.5q7-2.5 13-8.5l104-104q11-11 11.5-27.5T612-508q-11-11-27.5-11.5T556-509l-36 35v-126q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600v126l-36-35q-11-11-27.5-11T348-508q-11 11-11 28t11 28l104 104q6 6 13 8.5t15 2.5q8 0 15-2.5Z"/></group></vector>
+EOF
+cat > "$RES/drawable/ic_terxo_tools.xml" <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960"><group android:translateY="960"><path android:fillColor="#2EE66B" android:pathData="M360-360q-100 0-170-70t-70-170q0-20 3-40t11-38q5-10 12.5-15t16.5-7q9-2 18.5.5T199-689l105 105 72-72-105-105q-8-8-10.5-17.5T260-797q2-9 7-16.5t15-12.5q18-8 38-11t40-3q100 0 170 70t70 170q0 23-4 43.5T584-516l202 200q29 29 29 71t-29 71q-29 29-71 29t-71-30L444-376q-20 8-40.5 12t-43.5 4Zm0-80q26 0 52-8t47-25l243 243q5 5 13.5 4.5T729-231q5-5 5-13.5t-5-13.5L486-500q18-20 26-46.5t8-53.5q0-60-38.5-104.5T386-758l74 74q12 12 12 28t-12 28L332-500q-12 12-28 12t-28-12l-74-74q9 57 53.5 95.5T360-440Zm109-51Z"/></group></vector>
+EOF
+cat > "$RES/drawable/ic_terxo_backup.xml" <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960"><group android:translateY="960"><path android:fillColor="#2EE66B" android:pathData="m440-446-36 35q-11 11-27.5 11T348-412q-11-11-11-28t11-28l104-104q12-12 28-12t28 12l104 104q11 11 11.5 27.5T612-412q-11 11-27.5 11.5T556-411l-36-35v206h220q42 0 71-29t29-71q0-42-29-71t-71-29h-60v-80q0-83-58.5-141.5T480-720q-83 0-141.5 58.5T280-520h-20q-58 0-99 41t-41 99q0 58 41 99t99 41h60q17 0 28.5 11.5T360-200q0 17-11.5 28.5T320-160h-60q-91 0-155.5-63T40-377q0-78 47-139t123-78q25-92 100-149t170-57q117 0 198.5 81.5T760-520q69 8 114.5 59.5T920-340q0 75-52.5 127.5T740-160H520q-33 0-56.5-23.5T440-240v-206Zm40 6Z"/></group></vector>
+EOF
+cat > "$RES/drawable/ic_terxo_network.xml" <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960"><group android:translateY="960"><path android:fillColor="#2EE66B" android:pathData="M325-111.5q-73-31.5-127.5-86t-86-127.5Q80-398 80-480.5t31.5-155q31.5-72.5 86-127t127.5-86Q398-880 480.5-880t155 31.5q72.5 31.5 127 86t86 127Q880-563 880-480.5T848.5-325q-31.5 73-86 127.5t-127 86Q563-80 480.5-80T325-111.5ZM480-162q26-36 45-75t31-83H404q12 44 31 83t45 75Zm-104-16q-18-33-31.5-68.5T322-320H204q29 50 72.5 87t99.5 55Zm208 0q56-18 99.5-55t72.5-87H638q-9 38-22.5 73.5T584-178ZM170-400h136q-3-20-4.5-39.5T300-480q0-21 1.5-40.5T306-560H170q-5 20-7.5 39.5T160-480q0 21 2.5 40.5T170-400Zm216 0h188q3-20 4.5-39.5T580-480q0-21-1.5-40.5T574-560H386q-3 20-4.5 39.5T380-480q0 21 1.5 40.5T386-400Zm268 0h136q5-20 7.5-39.5T800-480q0-21-2.5-40.5T790-560H654q3 20 4.5 39.5T660-480q0 21-1.5 40.5T654-400Zm-16-240h118q-29-50-72.5-87T584-782q18 33 31.5 68.5T638-640Zm-234 0h152q-12-44-31-83t-45-75q-26 36-45 75t-31 83Zm-200 0h118q9-38 22.5-73.5T376-782q-56 18-99.5 55T204-640Z"/></group></vector>
+EOF
+cat > "$RES/drawable/ic_terxo_clear.xml" <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960"><group android:translateY="960"><path android:fillColor="#2EE66B" android:pathData="M200-200q-33 0-56.5-23.5T120-280v-360q-17 0-28.5-11.5T80-680q0-17 11.5-28.5T120-720h120v-20q0-17 11.5-28.5T280-780h80q17 0 28.5 11.5T400-740v20h120q17 0 28.5 11.5T560-680q0 17-11.5 28.5T520-640v360q0 33-23.5 56.5T440-200H200Zm440-40q-17 0-28.5-11.5T600-280q0-17 11.5-28.5T640-320h80q17 0 28.5 11.5T760-280q0 17-11.5 28.5T720-240h-80Zm0-160q-17 0-28.5-11.5T600-440q0-17 11.5-28.5T640-480h160q17 0 28.5 11.5T840-440q0 17-11.5 28.5T800-400H640Zm0-160q-17 0-28.5-11.5T600-600q0-17 11.5-28.5T640-640h200q17 0 28.5 11.5T880-600q0 17-11.5 28.5T840-560H640Zm-440-80v360h240v-360H200Z"/></group></vector>
+EOF
+cat > "$RES/drawable/ic_terxo_history.xml" <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960"><group android:translateY="960"><path android:fillColor="#2EE66B" android:pathData="M480-120q-126 0-223-76.5T131-392q-4-15 6-27.5t27-14.5q16-2 29 6t18 24q24 90 99 147t170 57q117 0 198.5-81.5T760-480q0-117-81.5-198.5T480-760q-69 0-129 32t-101 88h70q17 0 28.5 11.5T360-600q0 17-11.5 28.5T320-560H160q-17 0-28.5-11.5T120-600v-160q0-17 11.5-28.5T160-800q17 0 28.5 11.5T200-760v54q51-64 124.5-99T480-840q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-480q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-120Zm40-376 100 100q11 11 11 28t-11 28q-11 11-28 11t-28-11L452-452q-6-6-9-13.5t-3-15.5v-159q0-17 11.5-28.5T480-680q17 0 28.5 11.5T520-640v144Z"/></group></vector>
+EOF
+cat > "$RES/drawable/ic_terxo_folder.xml" <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960"><group android:translateY="960"><path android:fillColor="#2EE66B" android:pathData="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h207q16 0 30.5 6t25.5 17l57 57h320q33 0 56.5 23.5T880-640v400q0 33-23.5 56.5T800-160H160Zm0-80h640v-400H447l-80-80H160v480Zm0 0v-480 480Z"/></group></vector>
+EOF
+cat > "$RES/drawable/ic_terxo_python.xml" <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960"><group android:translateY="960"><path android:fillColor="#2EE66B" android:pathData="m193-479 155 155q11 11 11 28t-11 28q-11 11-28 11t-28-11L108-452q-6-6-8.5-13T97-480q0-8 2.5-15t8.5-13l184-184q12-12 28.5-12t28.5 12q12 12 12 28.5T349-635L193-479Zm574-2L612-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L668-268q-12 12-28 11.5T612-269q-12-12-12-28.5t12-28.5l155-155Z"/></group></vector>
+EOF
+cat > "$RES/drawable/ic_terxo_bot.xml" <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960"><group android:translateY="960"><path android:fillColor="#2EE66B" android:pathData="M160-360q-50 0-85-35t-35-85q0-50 35-85t85-35v-80q0-33 23.5-56.5T240-760h120q0-50 35-85t85-35q50 0 85 35t35 85h120q33 0 56.5 23.5T800-680v80q50 0 85 35t35 85q0 50-35 85t-85 35v160q0 33-23.5 56.5T720-120H240q-33 0-56.5-23.5T160-200v-160Zm242.5-97.5Q420-475 420-500t-17.5-42.5Q385-560 360-560t-42.5 17.5Q300-525 300-500t17.5 42.5Q335-440 360-440t42.5-17.5Zm240 0Q660-475 660-500t-17.5-42.5Q625-560 600-560t-42.5 17.5Q540-525 540-500t17.5 42.5Q575-440 600-440t42.5-17.5ZM360-280h240q17 0 28.5-11.5T640-320q0-17-11.5-28.5T600-360H360q-17 0-28.5 11.5T320-320q0 17 11.5 28.5T360-280Zm-120 80h480v-480H240v480Zm240-240Z"/></group></vector>
+EOF
+cat > "$RES/drawable/ic_terxo_mytools.xml" <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960"><group android:translateY="960"><path android:fillColor="#2EE66B" android:pathData="M183.5-183.5Q160-207 160-240t23.5-56.5Q207-320 240-320t56.5 23.5Q320-273 320-240t-23.5 56.5Q273-160 240-160t-56.5-23.5Zm240 0Q400-207 400-240t23.5-56.5Q447-320 480-320t56.5 23.5Q560-273 560-240t-23.5 56.5Q513-160 480-160t-56.5-23.5Zm240 0Q640-207 640-240t23.5-56.5Q687-320 720-320t56.5 23.5Q800-273 800-240t-23.5 56.5Q753-160 720-160t-56.5-23.5Zm-480-240Q160-447 160-480t23.5-56.5Q207-560 240-560t56.5 23.5Q320-513 320-480t-23.5 56.5Q273-400 240-400t-56.5-23.5Zm240 0Q400-447 400-480t23.5-56.5Q447-560 480-560t56.5 23.5Q560-513 560-480t-23.5 56.5Q513-400 480-400t-56.5-23.5Zm240 0Q640-447 640-480t23.5-56.5Q687-560 720-560t56.5 23.5Q800-513 800-480t-23.5 56.5Q753-400 720-400t-56.5-23.5Zm-480-240Q160-687 160-720t23.5-56.5Q207-800 240-800t56.5 23.5Q320-753 320-720t-23.5 56.5Q273-640 240-640t-56.5-23.5Zm240 0Q400-687 400-720t23.5-56.5Q447-800 480-800t56.5 23.5Q560-753 560-720t-23.5 56.5Q513-640 480-640t-56.5-23.5Zm240 0Q640-687 640-720t23.5-56.5Q687-800 720-800t56.5 23.5Q800-753 800-720t-23.5 56.5Q753-640 720-640t-56.5-23.5Z"/></group></vector>
+EOF
+
+# Settings: About Terxo + copyright, no Termux author
+sed -i 's|>About<|>About Terxo<|' "$RES/values/strings.xml"
+PREFS=$(find termux-apps-main -name root_preferences.xml | head -1)
+if [ -n "$PREFS" ]; then
+  sed -i 's|app:title="@string/about_preference_title"|app:title="@string/about_preference_title" app:summary="Terxo V0.2 (BETA) © 2026 J4K iTeach, Inc. All rights reserved."|' "$PREFS"
+fi
+
+# Settings UI: Material icons + summaries (Material 3 style)
+cat > "$RES/drawable/ic_terxo_settings.xml" <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960"><group android:translateY="960"><path android:fillColor="#2EE66B" android:pathData="M433-80q-27 0-46.5-18T363-142l-9-66q-13-5-24.5-12T307-235l-62 26q-25 11-50 2t-39-32l-47-82q-14-23-8-49t27-43l53-40q-1-7-1-13.5v-27q0-6.5 1-13.5l-53-40q-21-17-27-43t8-49l47-82q14-23 39-32t50 2l62 26q11-8 23-15t24-12l9-66q4-26 23.5-44t46.5-18h94q27 0 46.5 18t23.5 44l9 66q13 5 24.5 12t22.5 15l62-26q25-11 50-2t39 32l47 82q14 23 8 49t-27 43l-53 40q1 7 1 13.5v27q0 6.5-2 13.5l53 40q21 17 27 43t-8 49l-48 82q-14 23-39 32t-50-2l-60-26q-11 8-23 15t-24 12l-9 66q-4 26-23.5 44T527-80h-94Zm7-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5 23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z"/></group></vector>
+EOF
+cat > "$RES/drawable/ic_terxo_info.xml" <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960"><group android:translateY="960"><path android:fillColor="#2EE66B" android:pathData="M508.5-291.5Q520-303 520-320v-160q0-17-11.5-28.5T480-520q-17 0-28.5 11.5T440-480v160q0 17 11.5 28.5T480-280q17 0 28.5-11.5Zm0-320Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></group></vector>
+EOF
+cat > "$RES/drawable/ic_terxo_donate.xml" <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="960" android:viewportHeight="960"><group android:translateY="960"><path android:fillColor="#2EE66B" android:pathData="M451.5-152q-14.5-5-25.5-16l-69-63q-106-97-191.5-192.5T80-634q0-94 63-157t157-63q53 0 100 22.5t80 61.5q33-39 80-61.5T660-854q94 0 157 63t63 157q0 115-85 211T602-230l-68 62q-11 11-25.5 16t-28.5 5q-14 0-28.5-5ZM442-690q-29-41-62-62.5T300-774q-60 0-100 40t-40 100q0 52 37 110.5T285.5-410q51.5 55 106 103t88.5 79q34-31 88.5-79t106-103Q726-465 763-523.5T800-634q0-60-40-100t-100-40q-47 0-80 21.5T518-690q-7 10-17 15t-21 5q-11 0-21-5t-17-15Zm38 189Z"/></group></vector>
+EOF
+if [ -n "$PREFS" ]; then
+  sed -i 's|app:key="termux"|app:key="termux" app:icon="@drawable/ic_terxo_settings"|' "$PREFS"
+  sed -i 's|app:key="about"|app:key="about" app:icon="@drawable/ic_terxo_info"|' "$PREFS"
+  sed -i 's|app:key="donate"|app:key="donate" app:icon="@drawable/ic_terxo_donate" app:summary="Coming soon"|' "$PREFS"
+  sed -i '/app:key="donate"/,/app:isPreferenceVisible="false"/s|app:isPreferenceVisible="false"|app:isPreferenceVisible="true"|' "$PREFS"
+fi
+
+# Donate (Coming Soon): upstream hides it for unknown signing keys and
+# opens the Termux donate page on tap. Force visible, tap shows Coming soon.
+SETTINGS_JAVA=$(find termux-apps-main -name SettingsActivity.java | head -1)
+if [ -n "$SETTINGS_JAVA" ] && ! grep -q 'Terxo donate coming soon' "$SETTINGS_JAVA"; then
+python3 - "$SETTINGS_JAVA" <<'PYEOF2'
+import pathlib, sys
+p=pathlib.Path(sys.argv[1]); t=p.read_text()
+t=t.replace('import android.os.Environment;', 'import android.os.Environment;\nimport android.widget.Toast;', 1)
+t=t.replace('donatePreference.setVisible(false);', 'donatePreference.setVisible(true); // Terxo donate coming soon')
+t=t.replace('ShareUtils.openUrl(context, TermuxConstants.TERMUX_DONATE_URL);',
+            'Toast.makeText(context, "Donate (Coming Soon)", Toast.LENGTH_SHORT).show();')
+assert 'Terxo donate coming soon' in t and 'TERMUX_DONATE_URL' not in t
+p.write_text(t)
+PYEOF2
+fi
+
+
+# Drawer: My Tools + Terxo Tools at bottom, outside tools folder
+LAYOUT=$(find termux-apps-main -name activity_termux.xml | head -1)
+if [ -n "$LAYOUT" ]; then
+python3 - "$LAYOUT" <<'PYEOF'
+import sys, pathlib
+p=pathlib.Path(sys.argv[1]); t=p.read_text()
+anchor='<LinearLayout\n                    style="?android:attr/buttonBarStyle"'
+assert anchor in t
+buttons=open('/dev/stdin').read() if False else None
+btn_lines=[
+'<LinearLayout',
+'                    android:layout_width="match_parent"',
+'                    android:layout_height="wrap_content"',
+'                    android:orientation="horizontal">',
+'                    <com.google.android.material.button.MaterialButton',
+'                        android:id="@+id/my_tools_button"',
+'                        style="?android:attr/buttonBarButtonStyle"',
+'                        android:layout_width="match_parent"',
+'                        android:layout_height="wrap_content"',
+'                        android:layout_weight="1"',
+'                        android:text="My Tools" />',
+'                    <com.google.android.material.button.MaterialButton',
+'                        android:id="@+id/terxo_tools_button"',
+'                        style="?android:attr/buttonBarButtonStyle"',
+'                        android:layout_width="match_parent"',
+'                        android:layout_height="wrap_content"',
+'                        android:layout_weight="1"',
+'                        android:text="Terxo Tools" />',
+'                </LinearLayout>',
+'',
+'                ']
+buttons="\n".join(btn_lines)
+t=t.replace(anchor, buttons+anchor,1)
+p.write_text(t); print("[*] Drawer buttons added")
+PYEOF
+fi
+ACTIVITY2=$(find termux-apps-main -name TermuxActivity.java | head -1)
+if [ -n "$ACTIVITY2" ]; then
+python3 - "$ACTIVITY2" <<'PYEOF'
+import sys, pathlib
+p=pathlib.Path(sys.argv[1]); t=p.read_text()
+anchor="settingsButton.setOnClickListener(v -> {"
+assert anchor in t
+lines=[
+'findViewById(R.id.my_tools_button).setOnClickListener(v -> {',
+'            TerminalSession session = getCurrentSession();',
+'            if (session != null) session.write("terxo mytools\\r");',
+'            getDrawer().closeDrawers();',
+'        });',
+'        findViewById(R.id.terxo_tools_button).setOnClickListener(v -> {',
+'            TerminalSession session = getCurrentSession();',
+'            if (session != null) session.write("terxo tools\\r");',
+'            getDrawer().closeDrawers();',
+'        });',
+'        ']
+t=t.replace(anchor, "\n".join(lines)+anchor,1)
+p.write_text(t); print("[*] Drawer listeners added")
+PYEOF
+fi
+
+# Terxo 3-dots menu tools
+ACTIVITY=$(find termux-apps-main -name TermuxActivity.java | head -1)
+if [ -n "$ACTIVITY" ]; then
+python3 - "$ACTIVITY" <<'PYEOF'
+import sys, pathlib
+p = pathlib.Path(sys.argv[1]); t = p.read_text()
+def rep(a, b):
+    global t
+    assert a in t, a[:80]
+    t = t.replace(a, b, 1)
+rep("private static final int CONTEXT_MENU_REPORT_ID = 9;",
+    "private static final int CONTEXT_MENU_REPORT_ID = 9;\n    private static final int CONTEXT_MENU_TERXO_DOCTOR_ID = 20;\n    private static final int CONTEXT_MENU_TERXO_UPDATE_ID = 21;\n    private static final int CONTEXT_MENU_TERXO_TOOLS_ID = 22;\n    private static final int CONTEXT_MENU_TERXO_BACKUP_ID = 23;\n    private static final int CONTEXT_MENU_TERXO_CLEAR_ID = 24;\n    private static final int CONTEXT_MENU_TERXO_NET_ID = 25;\n    private static final int CONTEXT_MENU_TERXO_HISTORY_ID = 26;\n    private static final int CONTEXT_MENU_TERXO_FOLDER_ID = 27;\n    private static final int CONTEXT_MENU_TERXO_PYTHON_ID = 28;\n    private static final int CONTEXT_MENU_TERXO_BOT_ID = 29;\n    private static final int CONTEXT_MENU_TERXO_MYTOOLS_ID = 30;\\n    private static final int CONTEXT_MENU_TERXO_ADDTOOL_ID = 31;")
+rep("menu.add(Menu.NONE, CONTEXT_MENU_REPORT_ID, Menu.NONE, R.string.action_report_issue);",
+    "android.view.SubMenu terxoTools = menu.addSubMenu(\"Terxo Tools\");\n        terxoTools.add(Menu.NONE, CONTEXT_MENU_TERXO_DOCTOR_ID, Menu.NONE, \"Terxo Doctor\").setIcon(R.drawable.ic_terxo_doctor);\n        terxoTools.add(Menu.NONE, CONTEXT_MENU_TERXO_UPDATE_ID, Menu.NONE, \"Update Packages\").setIcon(R.drawable.ic_terxo_update);\n        terxoTools.add(Menu.NONE, CONTEXT_MENU_TERXO_TOOLS_ID, Menu.NONE, \"Installed Tools\").setIcon(R.drawable.ic_terxo_tools);\n        terxoTools.add(Menu.NONE, CONTEXT_MENU_TERXO_BACKUP_ID, Menu.NONE, \"Backup Home\").setIcon(R.drawable.ic_terxo_backup);\n        terxoTools.add(Menu.NONE, CONTEXT_MENU_TERXO_NET_ID, Menu.NONE, \"Network Test\").setIcon(R.drawable.ic_terxo_network);\n        terxoTools.add(Menu.NONE, CONTEXT_MENU_TERXO_CLEAR_ID, Menu.NONE, \"Clear Screen\").setIcon(R.drawable.ic_terxo_clear);\n        terxoTools.add(Menu.NONE, CONTEXT_MENU_TERXO_HISTORY_ID, Menu.NONE, \"Command History\").setIcon(R.drawable.ic_terxo_history);\n        terxoTools.add(Menu.NONE, CONTEXT_MENU_TERXO_FOLDER_ID, Menu.NONE, \"Home Folder\").setIcon(R.drawable.ic_terxo_folder);\n        terxoTools.add(Menu.NONE, CONTEXT_MENU_TERXO_PYTHON_ID, Menu.NONE, \"Python Shell\").setIcon(R.drawable.ic_terxo_python);\n        terxoTools.add(Menu.NONE, CONTEXT_MENU_TERXO_BOT_ID, Menu.NONE, \"New Bot Project\").setIcon(R.drawable.ic_terxo_bot);\n        terxoTools.add(Menu.NONE, CONTEXT_MENU_TERXO_MYTOOLS_ID, Menu.NONE, \"My Tools (.py)\").setIcon(R.drawable.ic_terxo_mytools);\n        terxoTools.add(Menu.NONE, CONTEXT_MENU_TERXO_ADDTOOL_ID, Menu.NONE, \"Add .py Tool\").setIcon(R.drawable.ic_terxo_mytools);\n        menu.add(Menu.NONE, CONTEXT_MENU_REPORT_ID, Menu.NONE, R.string.action_report_issue);")
+rep("case CONTEXT_MENU_REPORT_ID:",
+    "case CONTEXT_MENU_TERXO_DOCTOR_ID:\n                if (session != null) session.write(\"terxo doctor\\r\");\n                return true;\n            case CONTEXT_MENU_TERXO_UPDATE_ID:\n                if (session != null) session.write(\"pkg update && pkg upgrade -y\\r\");\n                return true;\n            case CONTEXT_MENU_TERXO_TOOLS_ID:\n                if (session != null) session.write(\"terxo tools\\r\");\n                return true;\n            case CONTEXT_MENU_TERXO_BACKUP_ID:\n                if (session != null) session.write(\"terxo backup\\r\");\n                return true;\n            case CONTEXT_MENU_TERXO_NET_ID:\n                if (session != null) session.write(\"terxo net\\r\");\n                return true;\n            case CONTEXT_MENU_TERXO_CLEAR_ID:\n                if (session != null) session.write(\"clear\\r\");\n                return true;\n            case CONTEXT_MENU_TERXO_HISTORY_ID:\n                if (session != null) session.write(\"history\\r\");\n                return true;\n            case CONTEXT_MENU_TERXO_FOLDER_ID:\n                if (session != null) session.write(\"cd ~ && ls -la\\r\");\n                return true;\n            case CONTEXT_MENU_TERXO_PYTHON_ID:\n                if (session != null) session.write(\"python3\\r\");\n                return true;\n            case CONTEXT_MENU_TERXO_BOT_ID:\n                if (session != null) session.write(\"terxo bot mybot\\r\");\n                return true;\n            case CONTEXT_MENU_TERXO_MYTOOLS_ID:\n                if (session != null) session.write(\"terxo mytools\\r\");\n                return true;\n            case CONTEXT_MENU_TERXO_ADDTOOL_ID:\n                if (session != null) session.write(\"ls ~/storage/downloads/*.py 2>/dev/null; echo Add: terxo mytools add ~/storage/downloads/FILE.py\\r\");\n                return true;\n            case CONTEXT_MENU_REPORT_ID:")
+p.write_text(t)
+print("[*] Terxo menu tools added")
+PYEOF
+fi
+
+# Notification icon: Bold T Cursor silhouette (was Termux >_ prompt)
+cat > "$RES/drawable/ic_service_notification.xml" <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M7.62,8.18 h9.14 v2.2 h-9.14 z M10.97,10.38 h2.11 v5.93 h-2.11 z"/>
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M14.11,14.48 h2.65 v1.83 h-2.65 z"/>
+</vector>
+EOF
+
+# Notification title + color: "Terxo" on forest green (was package name on blue-gray)
+find "$APP" -name 'TermuxConstants.java' -exec sed -i -E 's|(TERMUX_APP_NAME = )"[^"]+"|\1"Terxo"|' {} + 2>/dev/null || true
+sed -i -E 's|(manifestPlaceholders\.TERMUX_APP_NAME = )"[^"]+"|\1"Terxo"|' "$APP/app/build.gradle" 2>/dev/null || true
+find "$APP" -name 'TermuxService.java' -exec sed -i 's|builder.setColor(0xFF607D8B)|builder.setColor(0xFF0B3D2E)|' {} + 2>/dev/null || true
 
 # Terxo apt repository (Batch 0): point apt at the Terxo flat repo hosted
 # as assets of the fixed "repo" GitHub Release, never at official Termux
@@ -127,26 +301,70 @@ done
 # (V0.1 has no Terxo apt repository yet, so the helper ships in bootstrap
 # through the bash package instead of its own .deb.)
 BASHRC="termux-packages-main/packages/bash/etc-bash.bashrc"
-if ! grep -q 'Terxo V0.1 helper' "$BASHRC"; then
+if ! grep -q 'Terxo V0.2 helper' "$BASHRC"; then
     {
         echo ''
-        echo '# Terxo V0.1 helper: install the terxo command once'
-        echo 'if [ ! -x "$PREFIX/bin/terxo" ]; then'
+        echo '# Terxo V0.2 helper: install/update the terxo command'
+        echo 'if ! grep -q "0.2.0-beta" "$PREFIX/bin/terxo" 2>/dev/null; then'
         echo '  mkdir -p "$PREFIX/bin"'
         echo "  cat > \"\$PREFIX/bin/terxo\" <<'TERXO_EOF'"
         cat scripts/terxo
         echo 'TERXO_EOF'
         echo '  chmod +x "$PREFIX/bin/terxo"'
-        echo '  for c in terxo-setup-storage terxo-info terxo-open terxo-reload-settings terxo-doctor terxo-backup terox terox-setup-storage terox-info terox-open terox-doctor terox-backup; do ln -sf terxo "$PREFIX/bin/$c"; done'
+        echo '  for c in terxo-setup-storage terxo-info terxo-open terxo-reload-settings terxo-doctor terxo-backup terxo-api terxo-py terxo-serve terxo-net terxo-bot terxo-new terxo-dl terxo-share terxo-qr terox terox-setup-storage terox-info terox-open terox-doctor terox-backup; do ln -sf terxo "$PREFIX/bin/$c"; done'
         echo 'fi'
-        echo 'for c in terxo-setup-storage terxo-info terxo-open terxo-reload-settings terxo-doctor terxo-backup terox terox-setup-storage terox-info terox-open terox-doctor terox-backup; do ln -sf terxo "$PREFIX/bin/$c"; done'
+        echo 'for c in terxo-setup-storage terxo-info terxo-open terxo-reload-settings terxo-doctor terxo-backup terxo-api terxo-py terxo-serve terxo-net terxo-bot terxo-new terxo-dl terxo-share terxo-qr terox terox-setup-storage terox-info terox-open terox-doctor terox-backup; do ln -sf terxo "$PREFIX/bin/$c"; done'
         echo 'for f in "$PREFIX"/bin/termux-*; do [ -e "$f" ] && mv -f "$f" "$PREFIX/bin/terxo-${f##*termux-}"; done'
         echo 'sed -i "s/termux-setup-package-manager/terxo-setup-package-manager/g" "$PREFIX"/lib/python*/debpython/files.py 2>/dev/null || true'
         echo 'sed -i "s/termux-setup-package-manager/terxo-setup-package-manager/g" "$PREFIX/bin/pkg" 2>/dev/null || true'
         echo 'export TERMUX_PKG_NO_MIRROR_SELECT=1 # Terxo: never rotate to official Termux mirrors'
-        echo '[ -f "$HOME/.termux/termux.properties" ] || "$PREFIX/bin/terxo" setup >/dev/null 2>&1 || true'
+        echo 'grep -q "Terxo V0.2" "$HOME/.termux/termux.properties" 2>/dev/null || "$PREFIX/bin/terxo" setup >/dev/null 2>&1 || true'
     } >> "$BASHRC"
 fi
+
+cat >> "$BASHRC" <<'TERXO_CLI_EOF'
+
+# Terxo V0.2 advanced CLI
+export HISTCONTROL=ignoreboth
+export HISTSIZE=5000
+export HISTFILESIZE=10000
+shopt -s histappend checkwinsize 2>/dev/null
+PS1='\[\e[1;32m\]terxo\[\e[0m\]:\[\e[1;36m\]\w\[\e[0m\]$ '
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+command_not_found_handle() {
+    _cmd="$1"; shift
+    case "$_cmd" in
+        termux-*) _alt="terxo-${_cmd#termux-}" ;;
+        terox-*) _alt="terxo-${_cmd#terox-}" ;;
+        *) _alt="" ;;
+    esac
+    if [ -n "$_alt" ] && command -v "$_alt" >/dev/null 2>&1; then
+        echo "Terxo: $_cmd -> $_alt"
+        "$_alt" "$@"
+        return $?
+    fi
+    echo "No command $_cmd found in Terxo." >&2
+    echo "Try: pkg install $_cmd   or   terxo help" >&2
+    return 127
+}
+# pkg wrapper: termux-* package names auto-become terxo-*
+pkg() {
+    _args=""
+    for _a in "$@"; do
+        case "$_a" in termux-*) _a="terxo-${_a#termux-}" ;; esac
+        _args="$_args $_a"
+    done
+    # shellcheck disable=SC2086
+    command pkg $_args
+}
+# First open: clear bootstrap install logs, show clean welcome
+if [ ! -f "$HOME/.terxo-first-open-done" ]; then
+    printf '\033[H\033[2J\033[3J'
+    [ -f "$PREFIX/etc/motd" ] && cat "$PREFIX/etc/motd"
+    touch "$HOME/.terxo-first-open-done"
+fi
+TERXO_CLI_EOF
 
 echo "[*] Terxo branding applied"
 # dash: git.kernel.org snapshot returned empty file in Build #11.

@@ -13,9 +13,9 @@ BG = (0x0B, 0x3D, 0x2E)
 WHITE = (0xFF, 0xFF, 0xFF)
 GREEN = (0x2E, 0xE6, 0x6B)
 RECTS = [
-    (270, 300, 754, 420, WHITE),   # T top bar
-    (455, 420, 570, 745, WHITE),   # T stem
-    (625, 645, 770, 745, GREEN),   # cursor block
+    (325, 349, 715, 443, WHITE),   # T top bar (smaller, Pazec-style margin)
+    (468, 443, 558, 696, WHITE),   # T stem
+    (602, 618, 715, 696, GREEN),   # cursor block
 ]
 
 

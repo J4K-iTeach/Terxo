@@ -11,22 +11,38 @@
  termux_step_create_debscripts() {
 --- a/packages/termux-tools/build.sh
 +++ b/packages/termux-tools/build.sh
-@@ -21,6 +21,18 @@ TERMUX_PKG_DEPENDS="bzip2, coreutils, curl, dash, diffutils, findutils, gawk, gr
+@@ -21,6 +21,35 @@ TERMUX_PKG_DEPENDS="bzip2, coreutils, curl, dash, diffutils, findutils, gawk, gr
  TERMUX_PKG_RECOMMENDS="ed, dos2unix, inetutils, net-tools, patch, unzip"
  
  termux_step_pre_configure() {
 +	. "$TERMUX_SCRIPTDIR/scripts/termux_generator_utils.sh"
 +   replace_termux_name "$TERMUX_PKG_SRCDIR" "$TERMUX_APP__PACKAGE_NAME"
 +   replace_termux_user_path "$TERMUX_PKG_SRCDIR" "$TERMUX_APP__USER_PATH"
-+	echo "Welcome to Terxo V0.1 (BETA).
++	echo "Welcome to Terxo V0.2 (BETA).
 +Powered by J4K iTeach, Inc.
-+Based on the open-source Termux project.
++
++Your terminal is ready.
 +
 +Quick commands:
-+  terxo doctor    Check this installation
-+  terxo tools     Show preinstalled tools
-+  terxo backup    Back up your home folder
-+  terxo help      All Terxo commands" > motds/motd
++  terxo doctor          Check this installation
++  terxo tools           Show preinstalled tools
++  terxo api <url>       Test an API endpoint
++  terxo py install <p>  Install a Python package
++  terxo bot <name>      Create a Telegram bot
++  terxo new <name>      Create a new project
++  terxo backup          Back up your home folder
++  terxo help            Show all Terxo commands
++
++Packages:
++  pkg update            Update the package list
++  pkg install <name>    Install a package
++  pkg search <name>     Search for a package
++  pkg upgrade           Upgrade installed packages
++
++Tips:
++  terxo-setup-storage   Allow access to phone storage
++  Long-press the terminal for more tools.
++  Type terxo help to see everything Terxo can do." > motds/motd
  	autoreconf -vfi
  }
  
