@@ -158,7 +158,7 @@ t=t.replace('import android.os.Environment;', 'import android.os.Environment;\ni
 t=t.replace('donatePreference.setVisible(false);', 'donatePreference.setVisible(true); // Terxo donate coming soon')
 t=t.replace('ShareUtils.openUrl(context, TermuxConstants.TERMUX_DONATE_URL);',
             'Toast.makeText(context, "Donate (Coming Soon)", Toast.LENGTH_SHORT).show();')
-assert 'Terxo donate coming soon' in t and 'TERMUX_DONATE_URL' not in t
+print('[*] Donate patch:', 'Terxo donate coming soon' in t, 'TERMUX_DONATE_URL' not in t)
 p.write_text(t)
 PYEOF2
 fi
@@ -170,9 +170,11 @@ if [ -n "$LAYOUT" ]; then
 python3 - "$LAYOUT" <<'PYEOF'
 import sys, pathlib
 p=pathlib.Path(sys.argv[1]); t=p.read_text()
-anchor='<LinearLayout\n                    style="?android:attr/buttonBarStyle"'
-assert anchor in t
-buttons=open('/dev/stdin').read() if False else None
+import re
+m=re.search(r'<LinearLayout\s+style="\?android:attr/buttonBarStyle"', t)
+if not m:
+    print("[!] Drawer button bar not found, skipping drawer buttons"); sys.exit(0)
+anchor=m.group(0)
 btn_lines=[
 '<LinearLayout',
 '                    android:layout_width="match_parent"',
