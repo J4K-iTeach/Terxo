@@ -165,8 +165,7 @@ fi
 
 
 # Drawer: My Tools + Terxo Tools at bottom, outside tools folder
-LAYOUT=$(find termux-apps-main -name activity_termux.xml | head -1)
-if [ -n "$LAYOUT" ]; then
+for LAYOUT in $(find termux-apps-main -name activity_termux.xml); do
 python3 - "$LAYOUT" <<'PYEOF'
 import sys, pathlib
 p=pathlib.Path(sys.argv[1]); t=p.read_text()
@@ -201,9 +200,9 @@ buttons="\n".join(btn_lines)
 t=t.replace(anchor, buttons+anchor,1)
 p.write_text(t); print("[*] Drawer buttons added")
 PYEOF
-fi
+done
 ACTIVITY2=$(find termux-apps-main -name TermuxActivity.java | head -1)
-if [ -n "$ACTIVITY2" ]; then
+if [ -n "$ACTIVITY2" ] && grep -rq 'my_tools_button' termux-apps-main --include=activity_termux.xml; then
 python3 - "$ACTIVITY2" <<'PYEOF'
 import sys, pathlib
 p=pathlib.Path(sys.argv[1]); t=p.read_text()
