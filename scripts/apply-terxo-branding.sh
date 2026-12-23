@@ -24,9 +24,10 @@ for f in termux-packages-main/packages/krb5/build.sh; do
 done
 
 # Build #5 died on mirrors.kernel.org (gawk, while building apt).
-# Point every GNU download at ftp.gnu.org instead.
-grep -rl 'mirrors\.kernel\.org/gnu' termux-packages-main/packages/*/build.sh 2>/dev/null | \
-    xargs -r sed -i 's|https://mirrors\.kernel\.org/gnu/|https://ftp.gnu.org/gnu/|g'
+# Point every GNU download at Berkeley OCF mirror (ftp.gnu.org timed out
+# on gmp in Repository #6; OCF file checksum verified identical).
+grep -rlE '(mirrors\.kernel\.org|ftp\.gnu\.org)/gnu' termux-packages-main/packages/*/build.sh 2>/dev/null | \
+    xargs -r sed -i -E 's#https://(mirrors\.kernel\.org|ftp\.gnu\.org)/gnu/#https://mirrors.ocf.berkeley.edu/gnu/#g'
 
 # Build #6 died on Maven Central HTTP 429 (rate limit) while building
 # termux-am. Use Google's official Maven Central mirror instead, both
