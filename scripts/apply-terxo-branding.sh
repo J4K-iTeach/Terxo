@@ -26,6 +26,10 @@ done
 # Build #5 died on mirrors.kernel.org (gawk, while building apt).
 # Point every GNU download at Berkeley OCF mirror (ftp.gnu.org timed out
 # on gmp in Repository #6; OCF file checksum verified identical).
+# nano-editor.org timed out in Repository #8; GNU mirror file checksum verified.
+for f in termux-packages-main/packages/nano/build.sh; do
+    [ -f "$f" ] && sed -i 's#https://nano-editor.org/dist/latest/#https://mirrors.ocf.berkeley.edu/gnu/nano/#' "$f"
+done
 grep -rlE '(mirrors\.kernel\.org|ftp\.gnu\.org)/gnu' termux-packages-main/packages/*/build.sh 2>/dev/null | \
     xargs -r sed -i -E 's#https://(mirrors\.kernel\.org|ftp\.gnu\.org)/gnu/#https://mirrors.ocf.berkeley.edu/gnu/#g'
 
