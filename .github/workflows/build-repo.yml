@@ -59,6 +59,16 @@ jobs:
             --disable-gui \
             --disable-x11
 
+      - name: Merge previously published debs (split batches, keep old packages)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p old-repo
+          gh release download repo -p '*.deb' -D old-repo || true
+          cp -n old-repo/*.deb termux-packages-main/output/ 2>/dev/null || true
+          echo "Debs after merge:"
+          ls termux-packages-main/output/*.deb | wc -l
+
       - name: Build extra packages (Batch 1)
         env:
           EXTRA_PACKAGES: ${{ github.event.inputs.extra_packages || 'nodejs php nmap' }}
