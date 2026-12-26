@@ -60,7 +60,7 @@ grep -rl 'prdownloads\.sourceforge\.net' termux-packages-main/packages/*/build.s
 # App label + version
 sed -i -e 's|>com\.j4k\.terxo<|>Terxo<|g' -e 's|ENTITY TERMUX_APP_NAME "Termux"|ENTITY TERMUX_APP_NAME "Terxo"|' \
     "$RES/values/strings.xml"
-sed -i -E 's|versionName "[^"]+"|versionName "0.2.0-beta"|' "$APP/app/build.gradle"
+sed -i -E 's|versionName "[^"]+"|versionName "0.3.0-beta"|' "$APP/app/build.gradle"
 sed -i -e 's|>Donate<|>Donate (Coming Soon)<|' -e 's|Termux|Terxo|g' -e 's|Add termux debug info|Add Terxo debug info|' "$RES/values/strings.xml"
 # Theme matching logo: forest green primary
 grep -q 'terxo_primary' "$RES/values/colors.xml" || sed -i 's|</resources>|    <color name="terxo_primary">#1F1E1D</color>\n    <color name="terxo_accent">#2EE66B</color>\n    <color name="terxo_primary_dark">#171716</color>\n</resources>|' "$RES/values/colors.xml"
@@ -132,7 +132,7 @@ EOF
 sed -i 's|>About<|>About Terxo<|' "$RES/values/strings.xml"
 PREFS=$(find termux-apps-main -name root_preferences.xml | head -1)
 if [ -n "$PREFS" ]; then
-  sed -i 's|app:title="@string/about_preference_title"|app:title="@string/about_preference_title" app:summary="Terxo V0.2 (BETA) © 2026 J4K iTeach, Inc. All rights reserved."|' "$PREFS"
+  sed -i 's|app:title="@string/about_preference_title"|app:title="@string/about_preference_title" app:summary="Terxo V0.3 (BETA) © 2026 J4K iTeach, Inc. All rights reserved."|' "$PREFS"
 fi
 
 # Settings UI: Material icons + summaries (Material 3 style)
@@ -188,15 +188,29 @@ btn_lines=[
 '                        android:id="@+id/my_tools_button"',
 '                        style="?android:attr/buttonBarButtonStyle"',
 '                        android:layout_width="match_parent"',
-'                        android:layout_height="wrap_content"',
+'                        android:layout_height="48dp"',
 '                        android:layout_weight="1"',
+'                        android:layout_margin="4dp"',
+'                        android:textColor="#F5F4F0"',
+'                        android:textSize="13sp"',
+'                        app:backgroundTint="#2A2A28"',
+'                        app:cornerRadius="12dp"',
+'                        app:insetTop="0dp"',
+'                        app:insetBottom="0dp"',
 '                        android:text="My Tools" />',
 '                    <com.google.android.material.button.MaterialButton',
 '                        android:id="@+id/terxo_tools_button"',
 '                        style="?android:attr/buttonBarButtonStyle"',
 '                        android:layout_width="match_parent"',
-'                        android:layout_height="wrap_content"',
+'                        android:layout_height="48dp"',
 '                        android:layout_weight="1"',
+'                        android:layout_margin="4dp"',
+'                        android:textColor="#2EE66B"',
+'                        android:textSize="13sp"',
+'                        app:backgroundTint="#2A2A28"',
+'                        app:cornerRadius="12dp"',
+'                        app:insetTop="0dp"',
+'                        app:insetBottom="0dp"',
 '                        android:text="Terxo Tools" />',
 '                </LinearLayout>',
 '',
@@ -257,9 +271,9 @@ cat > "$RES/drawable/ic_service_notification.xml" <<'EOF'
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
     <path android:fillColor="#FFFFFF"
-        android:pathData="M7.62,8.18 h9.14 v2.2 h-9.14 z M10.97,10.38 h2.11 v5.93 h-2.11 z"/>
+        android:pathData="M3,4.5 h18 v4.2 h-18 z M10,8.7 h4 v11.3 h-4 z"/>
     <path android:fillColor="#FFFFFF"
-        android:pathData="M14.11,14.48 h2.65 v1.83 h-2.65 z"/>
+        android:pathData="M15.5,16.2 h5.5 v3.8 h-5.5 z"/>
 </vector>
 EOF
 
@@ -307,11 +321,11 @@ done
 # (V0.1 has no Terxo apt repository yet, so the helper ships in bootstrap
 # through the bash package instead of its own .deb.)
 BASHRC="termux-packages-main/packages/bash/etc-bash.bashrc"
-if ! grep -q 'Terxo V0.2 helper' "$BASHRC"; then
+if ! grep -q 'Terxo V0.3 helper' "$BASHRC"; then
     {
         echo ''
-        echo '# Terxo V0.2 helper: install/update the terxo command'
-        echo 'if ! grep -q "0.2.0-beta" "$PREFIX/bin/terxo" 2>/dev/null; then'
+        echo '# Terxo V0.3 helper: install/update the terxo command'
+        echo 'if ! grep -q "0.3.0-beta" "$PREFIX/bin/terxo" 2>/dev/null; then'
         echo '  mkdir -p "$PREFIX/bin"'
         echo "  cat > \"\$PREFIX/bin/terxo\" <<'TERXO_EOF'"
         cat scripts/terxo
@@ -324,13 +338,13 @@ if ! grep -q 'Terxo V0.2 helper' "$BASHRC"; then
         echo 'sed -i "s/termux-setup-package-manager/terxo-setup-package-manager/g" "$PREFIX"/lib/python*/debpython/files.py 2>/dev/null || true'
         echo 'sed -i "s/termux-setup-package-manager/terxo-setup-package-manager/g" "$PREFIX/bin/pkg" 2>/dev/null || true'
         echo 'export TERMUX_PKG_NO_MIRROR_SELECT=1 # Terxo: never rotate to official Termux mirrors'
-        echo 'grep -q "Terxo V0.2" "$HOME/.termux/termux.properties" 2>/dev/null || "$PREFIX/bin/terxo" setup >/dev/null 2>&1 || true'
+        echo 'grep -q "Terxo V0.3" "$HOME/.termux/termux.properties" 2>/dev/null || "$PREFIX/bin/terxo" setup >/dev/null 2>&1 || true'
     } >> "$BASHRC"
 fi
 
 cat >> "$BASHRC" <<'TERXO_CLI_EOF'
 
-# Terxo V0.2 advanced CLI
+# Terxo V0.3 advanced CLI
 export HISTCONTROL=ignoreboth
 export HISTSIZE=5000
 export HISTFILESIZE=10000
@@ -379,3 +393,38 @@ if grep -q '0.5.13.6' termux-packages-main/packages/dash/build.sh 2>/dev/null; t
   sed -i -E 's#https://git\.kernel\.org/pub/scm/utils/dash/dash\.git/snapshot/dash-\$\{TERMUX_PKG_VERSION\}\.tar\.gz#http://gondor.apana.org.au/~herbert/dash/files/dash-${TERMUX_PKG_VERSION}.tar.gz#' termux-packages-main/packages/dash/build.sh
   sed -i -E 's#^(TERMUX_PKG_SHA256=).*#\126aac476f476cef391c600cb064417d82a5465d8fc7c4fd56158c276e86538c1#' termux-packages-main/packages/dash/build.sh
 fi
+
+# Terxo V0.3: theme + 2-row extra keys as app defaults (reflect on first
+# open, no exit/restart needed), compact drawer buttons, toolbar color.
+COLORSCHEME=$(find termux-apps-main -name TerminalColorScheme.java | head -1)
+if [ -n "$COLORSCHEME" ]; then
+  sed -i 's|0xffffffff, 0xff000000, 0xffffffff};|0xfff5f4f0, 0xff1f1e1d, 0xff2ee66b};|' "$COLORSCHEME"
+  echo "[*] Default terminal colors set"
+fi
+PROPCONST=$(find termux-apps-main -name TermuxPropertyConstants.java | head -1)
+if [ -n "$PROPCONST" ]; then
+python3 - "$PROPCONST" <<'PYEOF3'
+import pathlib,sys,re
+p=pathlib.Path(sys.argv[1]); t=p.read_text()
+new="public static final String DEFAULT_IVALUE_EXTRA_KEYS = \"[['ESC','TAB','CTRL','ALT','-','|','HOME',{key:'UP',display:'\\u2191'},'END'],[{key:'DEL',display:'\\u232b'},'/','~','_',{key:'LEFT',display:'\\u2190'},{key:'DOWN',display:'\\u2193'},{key:'RIGHT',display:'\\u2192'},{macro:'CTRL c',display:'^C'},{macro:'CTRL l',display:'CLR'}]]\"; // Terxo 2-row"
+t2=re.sub(r'public static final String DEFAULT_IVALUE_EXTRA_KEYS = .*?// Double row',lambda m:new,t,count=1)
+print('[*] Default extra keys 2-row:', t2!=t)
+p.write_text(t2)
+PYEOF3
+fi
+for LAYOUT in $(find termux-apps-main -name activity_termux.xml); do
+python3 - "$LAYOUT" <<'PYEOF3'
+import pathlib,sys,re
+p=pathlib.Path(sys.argv[1]); t=p.read_text()
+t=t.replace('android:background="@color/black"','android:background="#1F1E1D"')
+def compact(m):
+    b=m.group(0)
+    if 'my_tools_button' in b or 'terxo_tools_button' in b: return b
+    b=re.sub(r'android:layout_height="[^"]+"','android:layout_height="48dp"',b)
+    if 'android:textColor' not in b:
+        b=b.replace('/>','android:textColor="#F5F4F0" android:textSize="13sp" app:backgroundTint="#2A2A28" app:cornerRadius="12dp" app:insetTop="0dp" app:insetBottom="0dp" android:layout_margin="4dp" />')
+    return b
+t=re.sub(r'<com\.google\.android\.material\.button\.MaterialButton[^>]*/>',compact,t)
+p.write_text(t); print('[*] Drawer compact + toolbar color')
+PYEOF3
+done

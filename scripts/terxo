@@ -1,11 +1,11 @@
 #!/bin/sh
-# Terxo V0.2 helper command.
+# Terxo V0.3 helper command.
 # Safe by default: it never runs the official Termux package repository
 # against a Terxo (com.j4k.terxo) prefix, because official packages are
 # built for /data/data/com.termux and would break this installation.
 set -eu
 
-TERXO_VERSION="0.2.0-beta"
+TERXO_VERSION="0.3.0-beta"
 PREFIX_DIR="${PREFIX:-/data/data/com.j4k.terxo/files/usr}"
 HOME_DIR="${HOME:-/data/data/com.j4k.terxo/files/home}"
 
@@ -29,7 +29,7 @@ repo_ready() {
 
 cmd_help() {
     cat <<'EOF'
-Terxo V0.2 (BETA)
+Terxo V0.3 (BETA)
 Powered by J4K iTeach, Inc.
 
 Usage: terxo <command>
@@ -84,7 +84,7 @@ cmd_doctor() {
 }
 
 cmd_tools() {
-    say "Preinstalled in Terxo V0.2:"
+    say "Preinstalled in Terxo V0.3:"
     say "  git, python, openssh, nano, vim, tmux, htop, jq, curl, wget,"
     say "  zip, unzip, proot-distro, tree, file, rsync, make"
     say "Install more from the Terxo repository: pkg install nodejs php nmap"
@@ -106,17 +106,17 @@ cmd_update() {
 cmd_setup() {
     mkdir -p "$HOME_DIR/.termux"
     props="$HOME_DIR/.termux/termux.properties"
-    if [ -f "$props" ] && grep -q 'Terxo V0.2' "$props"; then
+    if [ -f "$props" ] && grep -q 'Terxo V0.3' "$props"; then
         say "Terxo settings already applied."
     else
-        cat >> "$props" <<'EOF'
+        cat > "$props" <<'EOF'
 
-# Terxo V0.2
-extra-keys = [['ESC','TAB','CTRL','ALT','-','|','HOME',{key:'UP',display:'↑'},'END'],[{key:'DEL',display:'⌫'},'/','~','_',{key:'LEFT',display:'←'},{key:'DOWN',display:'↓'},{key:'RIGHT',display:'→'},'PGDN'],[{macro:'CTRL c',display:'^C'},{macro:'CTRL d',display:'^D'},{macro:'CTRL z',display:'^Z'},{macro:'CTRL l',display:'CLEAR'},'F1','F2','F3','F4']]
+# Terxo V0.3
+extra-keys = [['ESC','TAB','CTRL','ALT','-','|','HOME',{key:'UP',display:'↑'},'END'],[{key:'DEL',display:'⌫'},'/','~','_',{key:'LEFT',display:'←'},{key:'DOWN',display:'↓'},{key:'RIGHT',display:'→'},{macro:'CTRL c',display:'^C'},{macro:'CTRL l',display:'CLR'}]]
 extra-keys-text-all-caps = true
 extra-keys-style = arrows-all
 terminal-cursor-blink-rate = 0
-terminal-transcript-rows = 6000
+terminal-transcript-rows = 4000
 terminal-cursor-style = block
 use-black-ui = true
 enforce-char-based-input = false
@@ -155,38 +155,22 @@ PYEOF
     motd="$PREFIX_DIR/etc/motd"
     if [ -d "$PREFIX_DIR/etc" ]; then
         cat > "$motd" <<'EOF'
-Welcome to Terxo V0.2 (BETA).
+Welcome to Terxo!
 Powered by J4K iTeach, Inc.
 
 Your terminal is ready.
 
 Quick commands:
-  terxo doctor          Check this installation
-  terxo tools           Show preinstalled tools
-  terxo api <url>       Test an API endpoint
-  terxo py install <p>  Install a Python package
-  terxo bot <name>      Create a Telegram bot
-  terxo new <name>      Create a new project
-  terxo backup          Back up your home folder
-  terxo help            Show all Terxo commands
-
-Packages:
-  pkg update            Update the package list
+  terxo help            Show all commands
   pkg install <name>    Install a package
-  pkg search <name>     Search for a package
-  pkg upgrade           Upgrade installed packages
-
-Tips:
-  terxo-setup-storage   Allow access to phone storage
-  Long-press the terminal for more tools.
-  Type terxo help to see everything Terxo can do.
+  terxo tools           Show installed tools
 EOF
         say "Welcome message applied."
     fi
-    if ! grep -q 'Terxo V0.2 aliases' "$HOME_DIR/.bashrc" 2>/dev/null; then
+    if ! grep -q 'Terxo V0.3 aliases' "$HOME_DIR/.bashrc" 2>/dev/null; then
         cat >> "$HOME_DIR/.bashrc" <<'EOF'
 
-# Terxo V0.2 aliases
+# Terxo V0.3 aliases
 alias py='python3'
 alias pip='pip3'
 alias ll='ls -la'
