@@ -64,6 +64,20 @@ if [ "$OUT_DIR" != "$DEBS_DIR" ]; then
     cp -f "${debs[@]}" "$OUT_DIR/"
 fi
 
+# GitHub release assets cannot contain ':' (epoch versions like
+# apache2_1:2.4.72); upload fails and stops remaining assets.
+# Rename colon to dot BEFORE indexing so Packages Filename matches
+# the uploaded asset name. Drop colon duplicate if dot version exists.
+for deb in "$OUT_DIR"/*:*.deb; do
+    [ -e "$deb" ] || continue
+    target="${deb//:/.}"
+    if [ -e "$target" ]; then
+        rm -f "$deb"
+    else
+        mv -f "$deb" "$target"
+    fi
+done
+
 cd "$OUT_DIR"
 # No --arch filter: single-arch repo, and Architecture: all debs
 # (e.g. termux-keyring) must be indexed too.
