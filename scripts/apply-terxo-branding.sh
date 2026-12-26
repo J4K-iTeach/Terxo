@@ -170,6 +170,7 @@ fi
 
 
 # Drawer: My Tools + Terxo Tools at bottom, outside tools folder
+# NOTE: no app:insetTop/insetBottom on MaterialButton - material 1.4.0 lacks them (build #24 resource-link failure)
 for LAYOUT in $(find termux-apps-main -name activity_termux.xml); do
 python3 - "$LAYOUT" <<'PYEOF'
 import sys, pathlib
@@ -195,8 +196,6 @@ btn_lines=[
 '                        android:textSize="13sp"',
 '                        app:backgroundTint="#2A2A28"',
 '                        app:cornerRadius="12dp"',
-'                        app:insetTop="0dp"',
-'                        app:insetBottom="0dp"',
 '                        android:text="My Tools" />',
 '                    <com.google.android.material.button.MaterialButton',
 '                        android:id="@+id/terxo_tools_button"',
@@ -209,8 +208,6 @@ btn_lines=[
 '                        android:textSize="13sp"',
 '                        app:backgroundTint="#2A2A28"',
 '                        app:cornerRadius="12dp"',
-'                        app:insetTop="0dp"',
-'                        app:insetBottom="0dp"',
 '                        android:text="Terxo Tools" />',
 '                </LinearLayout>',
 '',
@@ -422,7 +419,7 @@ def compact(m):
     if 'my_tools_button' in b or 'terxo_tools_button' in b: return b
     b=re.sub(r'android:layout_height="[^"]+"','android:layout_height="48dp"',b)
     if 'android:textColor' not in b:
-        b=b.replace('/>','android:textColor="#F5F4F0" android:textSize="13sp" app:backgroundTint="#2A2A28" app:cornerRadius="12dp" app:insetTop="0dp" app:insetBottom="0dp" android:layout_margin="4dp" />')
+        b=b.replace('/>','android:textColor="#F5F4F0" android:textSize="13sp" app:backgroundTint="#2A2A28" app:cornerRadius="12dp" android:layout_margin="4dp" />')
     return b
 t=re.sub(r'<com\.google\.android\.material\.button\.MaterialButton[^>]*/>',compact,t)
 p.write_text(t); print('[*] Drawer compact + toolbar color')
