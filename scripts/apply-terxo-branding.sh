@@ -39,6 +39,26 @@ if [ -f "$FC_BUILD" ] && grep -q 'TERMUX_PKG_VERSION="2.18.4"' "$FC_BUILD"; then
     echo "[*] fontconfig: official release tar.xz + pinned sha256"
 fi
 
+# Build #31 died building git the same way: the GitLab-generated
+# cairo-1.18.6.tar.bz2 archive no longer matches the checksum pinned in
+# the termux-packages recipe (expected 42b785e0..., got a95ae4f5...;
+# Build #25 got yet another hash, 228ab300..., so the generated archive
+# is unstable), not a Terxo code error. Use the official cairo release
+# tar.xz instead, from the Debian pool (cairographics.org timed out in
+# Builds #2/#3); its sha256
+# 1c767308174337a74694da0f3ec069c271452163a1ef4540964c50c301f157d4 was
+# verified by downloading cairo_1.18.6.orig.tar.xz (32725456 bytes,
+# top dir cairo-1.18.6/) and matches the published upstream hash.
+# Guarded to 1.18.6 so a future upstream version bump keeps its own
+# URL/checksum.
+CAIRO_BUILD="termux-packages-main/packages/libcairo/build.sh"
+if [ -f "$CAIRO_BUILD" ] && grep -qE 'TERMUX_PKG_VERSION="?1\.18\.6"?' "$CAIRO_BUILD"; then
+    sed -i -E 's#^TERMUX_PKG_SRCURL=.*#TERMUX_PKG_SRCURL="https://deb.debian.org/debian/pool/main/c/cairo/cairo_${TERMUX_PKG_VERSION}.orig.tar.xz"#' "$CAIRO_BUILD"
+    sed -i -E 's#^TERMUX_PKG_SHA256=.*#TERMUX_PKG_SHA256=1c767308174337a74694da0f3ec069c271452163a1ef4540964c50c301f157d4#' "$CAIRO_BUILD"
+    grep -q 'pool/main/c/cairo' "$CAIRO_BUILD" && grep -q '1c767308174337a74694da0f3ec069c271452163a1ef4540964c50c301f157d4' "$CAIRO_BUILD" || { echo "[!] libcairo release-tarball fix did not apply"; exit 1; }
+    echo "[*] libcairo: official release tar.xz via Debian pool + pinned sha256"
+fi
+
 # Build #5 died on mirrors.kernel.org (gawk, while building apt).
 # Point every GNU download at Berkeley OCF mirror (ftp.gnu.org timed out
 # on gmp in Repository #6; OCF file checksum verified identical).
