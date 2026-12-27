@@ -147,13 +147,9 @@ color14=#7FE7DC
 color15=#F5F4F0
 EOF
     mkdir -p "$HOME_DIR/my-tools"
-    if [ ! -f "$HOME_DIR/my-tools/hello.py" ]; then
-        cat > "$HOME_DIR/my-tools/hello.py" <<'PYEOF'
-print("Hello from My Tools on Terxo.")
-PYEOF
-    fi
+    rm -f "$HOME_DIR/my-tools/hello.py" "$HOME_DIR/my-tools/passgen.py" "$HOME_DIR/my-tools/filesize.py" "$HOME_DIR/my-tools/todo.py"
 
-    for tool in sysinfo netcheck passgen filesize todo; do
+    for tool in sysinfo netcheck; do
       [ -f "$HOME_DIR/my-tools/$tool.py" ] && continue
       case "$tool" in
         sysinfo) cat > "$HOME_DIR/my-tools/sysinfo.py" <<'PYEOF'
