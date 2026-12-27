@@ -23,6 +23,22 @@ for f in termux-packages-main/packages/krb5/build.sh; do
     [ -f "$f" ] && sed -i 's|https://web\.mit\.edu/kerberos/dist/|https://kerberos.org/dist/|' "$f"
 done
 
+# Build #30 attempt 2 died building git: the GitLab-generated
+# fontconfig-2.18.4.tar.gz archive no longer matches the checksum pinned
+# in the termux-packages recipe (expected cecf4125..., got f10495c6...),
+# not a Terxo code error. Use the official fontconfig release tar.xz
+# from the same GitLab project instead; its sha256
+# 95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3 is
+# corroborated by FreeBSD ports and OpenEmbedded. Guarded to 2.18.4 so
+# a future upstream version bump keeps its own URL/checksum.
+FC_BUILD="termux-packages-main/packages/fontconfig/build.sh"
+if [ -f "$FC_BUILD" ] && grep -q 'TERMUX_PKG_VERSION="2.18.4"' "$FC_BUILD"; then
+    sed -i -E 's#^TERMUX_PKG_SRCURL=.*#TERMUX_PKG_SRCURL="https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/$TERMUX_PKG_VERSION/fontconfig-$TERMUX_PKG_VERSION.tar.xz"#' "$FC_BUILD"
+    sed -i -E 's#^TERMUX_PKG_SHA256=.*#TERMUX_PKG_SHA256=95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3#' "$FC_BUILD"
+    grep -q 'packages/generic/fontconfig' "$FC_BUILD" && grep -q '95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3' "$FC_BUILD" || { echo "[!] fontconfig release-tarball fix did not apply"; exit 1; }
+    echo "[*] fontconfig: official release tar.xz + pinned sha256"
+fi
+
 # Build #5 died on mirrors.kernel.org (gawk, while building apt).
 # Point every GNU download at Berkeley OCF mirror (ftp.gnu.org timed out
 # on gmp in Repository #6; OCF file checksum verified identical).
