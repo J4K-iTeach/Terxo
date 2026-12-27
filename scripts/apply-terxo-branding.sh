@@ -60,12 +60,12 @@ grep -rl 'prdownloads\.sourceforge\.net' termux-packages-main/packages/*/build.s
 # App label + version
 sed -i -e 's|>com\.j4k\.terxo<|>Terxo<|g' -e 's|ENTITY TERMUX_APP_NAME "Termux"|ENTITY TERMUX_APP_NAME "Terxo"|' \
     "$RES/values/strings.xml"
-sed -i -E 's|versionName "[^"]+"|versionName "0.3.0-beta"|' "$APP/app/build.gradle"
+sed -i -E 's|versionName "[^"]+"|versionName "0.4.0-beta"|' "$APP/app/build.gradle"
 sed -i -e 's|>Donate<|>Donate (Coming Soon)<|' -e 's|Termux|Terxo|g' -e 's|Add termux debug info|Add Terxo debug info|' "$RES/values/strings.xml"
 # Theme matching logo: forest green primary
 grep -q 'terxo_primary' "$RES/values/colors.xml" || sed -i 's|</resources>|    <color name="terxo_primary">#1F1E1D</color>\n    <color name="terxo_accent">#2EE66B</color>\n    <color name="terxo_primary_dark">#171716</color>\n</resources>|' "$RES/values/colors.xml"
 sed -i 's|@color/black|@color/terxo_primary|g' "$RES/values/themes.xml" 2>/dev/null || true
-find "$APP" -path '*/res/values/themes.xml' -exec sed -i 's|@color/red_400|@color/terxo_primary|g; s|@color/red_800|@color/terxo_primary_dark|g' {} + 2>/dev/null || true
+find "$APP" -path '*/res/values/*.xml' -exec sed -i 's|@color/red_400|@color/terxo_primary|g; s|@color/red_800|@color/terxo_primary_dark|g; s|#F44336|#1F1E1D|g; s|#D32F2F|#171716|g' {} + 2>/dev/null || true
 
 # Launcher icons (Bold T Cursor), generated so the repo needs no binaries
 python3 scripts/generate_icons.py "$RES"
@@ -169,6 +169,20 @@ PYEOF2
 fi
 
 
+# About: Terxo only - no Termux GitHub/email/Reddit/Wiki/plugin links
+SETTINGS2=$(find termux-apps-main -name SettingsActivity.java | head -1)
+if [ -n "$SETTINGS2" ]; then
+python3 - "$SETTINGS2" <<'PYEOF4'
+import pathlib,sys,re
+p=pathlib.Path(sys.argv[1]); t=p.read_text()
+custom='aboutString.append("# Terxo V0.4 (BETA)\\n\\nPowered by J4K iTeach, Inc.\\n\\n## Links\\n\\n[Terxo on GitHub](https://github.com/J4K-iTeach/Terxo)\\n[Terxo Releases](https://github.com/J4K-iTeach/Terxo/releases)\\n");'
+t=re.sub(r'aboutString\.append\(TermuxUtils\.getAppInfoMarkdownString[^;]+;',custom,t)
+t=re.sub(r'aboutString\.append\("\\n\\n"\)\.append\(TermuxUtils\.getImportantLinksMarkdownString\(context\)\);','',t)
+print('[*] About Terxo-only:', 'Terxo on GitHub' in t, 'getImportantLinks' not in t)
+p.write_text(t)
+PYEOF4
+fi
+
 # Drawer: My Tools + Terxo Tools at bottom, outside tools folder
 # NOTE: no app:insetTop/insetBottom on MaterialButton - material 1.4.0 lacks them (build #24 resource-link failure)
 for LAYOUT in $(find termux-apps-main -name activity_termux.xml); do
@@ -188,8 +202,8 @@ btn_lines=[
 '                    <com.google.android.material.button.MaterialButton',
 '                        android:id="@+id/my_tools_button"',
 '                        style="?android:attr/buttonBarButtonStyle"',
-'                        android:layout_width="match_parent"',
-'                        android:layout_height="48dp"',
+'                        android:layout_width="0dp"',
+'                        android:layout_height="44dp"',
 '                        android:layout_weight="1"',
 '                        android:layout_margin="4dp"',
 '                        android:textColor="#F5F4F0"',
@@ -200,8 +214,8 @@ btn_lines=[
 '                    <com.google.android.material.button.MaterialButton',
 '                        android:id="@+id/terxo_tools_button"',
 '                        style="?android:attr/buttonBarButtonStyle"',
-'                        android:layout_width="match_parent"',
-'                        android:layout_height="48dp"',
+'                        android:layout_width="0dp"',
+'                        android:layout_height="44dp"',
 '                        android:layout_weight="1"',
 '                        android:layout_margin="4dp"',
 '                        android:textColor="#2EE66B"',
@@ -322,7 +336,7 @@ if ! grep -q 'Terxo V0.3 helper' "$BASHRC"; then
     {
         echo ''
         echo '# Terxo V0.3 helper: install/update the terxo command'
-        echo 'if ! grep -q "0.3.0-beta" "$PREFIX/bin/terxo" 2>/dev/null; then'
+        echo 'if ! grep -q "0.4.0-beta" "$PREFIX/bin/terxo" 2>/dev/null; then'
         echo '  mkdir -p "$PREFIX/bin"'
         echo "  cat > \"\$PREFIX/bin/terxo\" <<'TERXO_EOF'"
         cat scripts/terxo
@@ -403,7 +417,7 @@ if [ -n "$PROPCONST" ]; then
 python3 - "$PROPCONST" <<'PYEOF3'
 import pathlib,sys,re
 p=pathlib.Path(sys.argv[1]); t=p.read_text()
-new="public static final String DEFAULT_IVALUE_EXTRA_KEYS = \"[['ESC','TAB','CTRL','ALT','-','|','HOME',{key:'UP',display:'\\u2191'},'END'],[{key:'DEL',display:'\\u232b'},'/','~','_',{key:'LEFT',display:'\\u2190'},{key:'DOWN',display:'\\u2193'},{key:'RIGHT',display:'\\u2192'},{macro:'CTRL c',display:'^C'},{macro:'CTRL l',display:'CLR'}]]\"; // Terxo 2-row"
+new="public static final String DEFAULT_IVALUE_EXTRA_KEYS = \"[['ESC','TAB',{macro:'CTRL c',display:'^C'},{macro:'CTRL z',display:'^Z'},'-','|','HOME',{key:'UP',display:'\\u2191'},'END'],[{key:'DEL',display:'\\u232b'},'/','~','_',{key:'LEFT',display:'\\u2190'},{key:'DOWN',display:'\\u2193'},{key:'RIGHT',display:'\\u2192'},{macro:'CTRL d',display:'^D'},{macro:'CTRL l',display:'CLR'}]]\"; // Terxo 2-row"
 t2=re.sub(r'public static final String DEFAULT_IVALUE_EXTRA_KEYS = .*?// Double row',lambda m:new,t,count=1)
 print('[*] Default extra keys 2-row:', t2!=t)
 p.write_text(t2)
@@ -414,10 +428,12 @@ python3 - "$LAYOUT" <<'PYEOF3'
 import pathlib,sys,re
 p=pathlib.Path(sys.argv[1]); t=p.read_text()
 t=t.replace('android:background="@color/black"','android:background="#1F1E1D"')
+t=re.sub(r'(style="\?android:attr/buttonBarStyle"[^>]*android:orientation=")vertical(")',r'\1horizontal\2',t)
 def compact(m):
     b=m.group(0)
     if 'my_tools_button' in b or 'terxo_tools_button' in b: return b
-    b=re.sub(r'android:layout_height="[^"]+"','android:layout_height="48dp"',b)
+    b=re.sub(r'android:layout_height="[^"]+"','android:layout_height="44dp"',b)
+    b=re.sub(r'android:layout_width="[^"]+"','android:layout_width="0dp"',b)
     if 'android:textColor' not in b:
         b=b.replace('/>','android:textColor="#F5F4F0" android:textSize="13sp" app:backgroundTint="#2A2A28" app:cornerRadius="12dp" android:layout_margin="4dp" />')
     return b
