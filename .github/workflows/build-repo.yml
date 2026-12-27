@@ -101,7 +101,7 @@ jobs:
           if ! gh release view repo >/dev/null 2>&1; then
             gh release create repo \
               --title "Terxo Repository" \
-              --notes "Terxo flat apt repository (aarch64). Do not download manually; Terxo pkg uses this automatically. Powered by J4K iTeach, Inc."
+              --notes "Terxo flat apt repository (aarch64). Do not download manually; Terxo pkg uses this automatically. Powered by J4K iTeach"
           fi
           gh release upload repo repo-out/* --clobber
           echo "Repository published:"
