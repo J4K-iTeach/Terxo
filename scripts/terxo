@@ -30,7 +30,7 @@ repo_ready() {
 cmd_help() {
     cat <<'EOF'
 Terxo V0.4 (BETA)
-Powered by J4K iTeach, Inc.
+Powered by J4K iTeach
 
 Usage: terxo <command>
 
@@ -199,7 +199,7 @@ PYEOF
     if [ -d "$PREFIX_DIR/etc" ]; then
         cat > "$motd" <<'EOF'
 Welcome to Terxo!
-Powered by J4K iTeach, Inc.
+Powered by J4K iTeach
 
 Your terminal is ready.
 
@@ -267,7 +267,7 @@ cmd_net() {
 cmd_bot() {
     name="${1:-mybot}"; mkdir -p "$name"; cd "$name" || return 1
     cat > bot.py <<'PYEOF'
-# Terxo Telegram bot template - Powered by J4K iTeach, Inc.
+# Terxo Telegram bot template - Powered by J4K iTeach
 import os
 from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
@@ -298,7 +298,7 @@ PYEOF
 
 cmd_new() {
     name="${1:-project}"; mkdir -p "$name/src" "$name/tests"; cd "$name" || return 1
-    printf '# %s\nPowered by J4K iTeach, Inc.\n' "$name" > README.md
+    printf '# %s\nPowered by J4K iTeach\n' "$name" > README.md
     printf 'def main():\n    print("Hello from %s on Terxo")\n\nif __name__ == "__main__":\n    main()\n' "$name" > src/main.py
     : > requirements.txt; printf '__pycache__/\n.venv/\n' > .gitignore
     say "Project ready: $name/ (src/main.py, tests/, README.md)"

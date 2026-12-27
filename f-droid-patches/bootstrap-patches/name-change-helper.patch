@@ -19,7 +19,7 @@
 +   replace_termux_name "$TERMUX_PKG_SRCDIR" "$TERMUX_APP__PACKAGE_NAME"
 +   replace_termux_user_path "$TERMUX_PKG_SRCDIR" "$TERMUX_APP__USER_PATH"
 +	echo "Welcome to Terxo!
-+Powered by J4K iTeach, Inc.
++Powered by J4K iTeach
 +
 +Your terminal is ready.
 +

@@ -132,7 +132,7 @@ EOF
 sed -i 's|>About<|>About Terxo<|' "$RES/values/strings.xml"
 PREFS=$(find termux-apps-main -name root_preferences.xml | head -1)
 if [ -n "$PREFS" ]; then
-  sed -i 's|app:title="@string/about_preference_title"|app:title="@string/about_preference_title" app:summary="Terxo V0.3 (BETA) © 2026 J4K iTeach, Inc. All rights reserved."|' "$PREFS"
+  sed -i 's|app:title="@string/about_preference_title"|app:title="@string/about_preference_title" app:summary="Terxo V0.3 (BETA) © 2026 J4K iTeach All rights reserved."|' "$PREFS"
 fi
 
 # Settings UI: Material icons + summaries (Material 3 style)
@@ -175,7 +175,7 @@ if [ -n "$SETTINGS2" ]; then
 python3 - "$SETTINGS2" <<'PYEOF4'
 import pathlib,sys,re
 p=pathlib.Path(sys.argv[1]); t=p.read_text()
-custom='aboutString.append("# Terxo V0.4 (BETA)\\n\\nPowered by J4K iTeach, Inc.\\n\\n## Links\\n\\n[Terxo on GitHub](https://github.com/J4K-iTeach/Terxo)\\n[Terxo Releases](https://github.com/J4K-iTeach/Terxo/releases)\\n");'
+custom='aboutString.append("# Terxo V0.4 (BETA)\\n\\nPowered by J4K iTeach\\n\\n## Links\\n\\n[Terxo on GitHub](https://github.com/J4K-iTeach/Terxo)\\n[Terxo Releases](https://github.com/J4K-iTeach/Terxo/releases)\\n");'
 t=re.sub(r'aboutString\.append\(TermuxUtils\.getAppInfoMarkdownString[^;]+;',custom,t)
 t=re.sub(r'aboutString\.append\("\\n\\n"\)\.append\(TermuxUtils\.getImportantLinksMarkdownString\(context\)\);','',t)
 print('[*] About Terxo-only:', 'Terxo on GitHub' in t, 'getImportantLinks' not in t)
@@ -308,7 +308,7 @@ if [ -f "$APT_BUILD" ]; then
     sed -i -E "s|echo \"deb https://packages-cf\.termux\.dev/apt/termux-main/? stable main\"|echo \"deb [trusted=yes] ${TERXO_REPO_URL} ./\"|" "$APT_BUILD"
     sed -i -E "s|echo \"# deb https://packages\.termux\.dev/apt/termux-main/? stable main\"|echo \"# Terxo repository (flat repo on GitHub Releases)\"|" "$APT_BUILD"
     sed -i -E "s|echo \"# The main termux repository, with cloudflare cache\"|echo \"# The Terxo repository\"|" "$APT_BUILD"
-    sed -i -E "s|echo \"# The main termux repository, without cloudflare cache\"|echo \"# Powered by J4K iTeach, Inc.\"|" "$APT_BUILD"
+    sed -i -E "s|echo \"# The main termux repository, without cloudflare cache\"|echo \"# Powered by J4K iTeach\"|" "$APT_BUILD"
     if grep -q 'termux\.dev/apt' "$APT_BUILD"; then
         echo "[!] apt build.sh still points at official Termux repo; upstream wording changed, fix branding sed" >&2
         grep -n 'termux\.dev/apt' "$APT_BUILD" >&2

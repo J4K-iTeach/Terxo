@@ -3,7 +3,7 @@
 **Terxo is a fast, modern Android terminal with its own package repository.**
 Install developer tools with `pkg`, run Python and APIs, and manage your projects directly from your phone.
 
-Powered by J4K iTeach, Inc.
+Powered by J4K iTeach
 
 ## Features
 
