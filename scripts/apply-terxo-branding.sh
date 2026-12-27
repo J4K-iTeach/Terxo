@@ -59,6 +59,26 @@ if [ -f "$CAIRO_BUILD" ] && grep -qE 'TERMUX_PKG_VERSION="?1\.18\.6"?' "$CAIRO_B
     echo "[*] libcairo: official release tar.xz via Debian pool + pinned sha256"
 fi
 
+# Build #33 died the same way: the GitLab-generated
+# xkeyboard-config-2.49 archive no longer matches the checksum pinned
+# in the termux-packages recipe (expected deda99f7..., got dea89e6b...),
+# not a Terxo code error. No official 2.49 release tarball exists yet
+# (x.org/Debian latest is 2.48), so pin the recipe to 2.48 and use the
+# official release tar.xz from the Debian pool; its sha256
+# b77041324f0109f77161ee43743fe04baa485866af8460d31e476ad3f7648fd5 was
+# verified by downloading xkeyboard-config_2.48.orig.tar.xz
+# (953316 bytes, top dir xkeyboard-config-2.48/). Guarded to 2.49 so a
+# future upstream version bump keeps its own URL/checksum.
+for XKB_BUILD in termux-packages-main/packages/xkeyboard-config/build.sh termux-packages-main/x11-packages/xkeyboard-config/build.sh; do
+    if [ -f "$XKB_BUILD" ] && grep -qE 'TERMUX_PKG_VERSION="?2\.49"?' "$XKB_BUILD"; then
+        sed -i -E 's#^TERMUX_PKG_VERSION=.*#TERMUX_PKG_VERSION="2.48"#' "$XKB_BUILD"
+        sed -i -E 's#^TERMUX_PKG_SRCURL=.*#TERMUX_PKG_SRCURL="https://deb.debian.org/debian/pool/main/x/xkeyboard-config/xkeyboard-config_${TERMUX_PKG_VERSION}.orig.tar.xz"#' "$XKB_BUILD"
+        sed -i -E 's#^TERMUX_PKG_SHA256=.*#TERMUX_PKG_SHA256=b77041324f0109f77161ee43743fe04baa485866af8460d31e476ad3f7648fd5#' "$XKB_BUILD"
+        grep -q 'pool/main/x/xkeyboard-config' "$XKB_BUILD" && grep -q 'b77041324f0109f77161ee43743fe04baa485866af8460d31e476ad3f7648fd5' "$XKB_BUILD" || { echo "[!] xkeyboard-config release-tarball fix did not apply"; exit 1; }
+        echo "[*] xkeyboard-config: pinned 2.48 official release tar.xz via Debian pool + sha256"
+    fi
+done
+
 # Build #5 died on mirrors.kernel.org (gawk, while building apt).
 # Point every GNU download at Berkeley OCF mirror (ftp.gnu.org timed out
 # on gmp in Repository #6; OCF file checksum verified identical).
