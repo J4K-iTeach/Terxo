@@ -663,3 +663,24 @@ if 'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS' not in t:
 open(f,'w').write(t)
 PYEOF
 fi
+
+# Terxo V0.9 duplicate visibility guard: Build #45 failed at
+# :app:parseDebugLocalResources / :app:mergeDebugResources with
+# 'Attribute "visibility" was already specified' on a MaterialButton in
+# activity_termux.xml, because the two Minimal Pro blocks above each insert
+# android:visibility="gone" after toggle_keyboard_button. Collapse the
+# duplicate and parse the layout here so any duplicate attribute fails
+# this script immediately instead of after the bootstrap build.
+python3 - <<'PYEOF'
+import glob,re
+import xml.etree.ElementTree as ET
+for f in glob.glob('termux-apps-main/**/activity_termux.xml',recursive=True):
+ t=open(f).read()
+ while ' android:visibility="gone" android:visibility="gone"' in t:
+  t=t.replace(' android:visibility="gone" android:visibility="gone"',' android:visibility="gone"')
+ open(f,'w').write(t)
+ ET.parse(f)
+ m=re.search(r'<com\.google\.android\.material\.button\.MaterialButton[^>]*android:id="@\+id/toggle_keyboard_button"[^>]*/>',t)
+ assert m and m.group(0).count('android:visibility=')==1, f
+ print('[*] V0.9 duplicate visibility guard:',f)
+PYEOF
