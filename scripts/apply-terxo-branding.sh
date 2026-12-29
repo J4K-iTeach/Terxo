@@ -119,9 +119,9 @@ sed -i -e 's|>com\.j4k\.terxo<|>Terxo<|g' -e 's|ENTITY TERMUX_APP_NAME "Termux"|
 sed -i -E 's|versionName "[^"]+"|versionName "0.6.0-beta"|' "$APP/app/build.gradle"
 sed -i -e 's|>Donate<|>Donate (Coming Soon)<|' -e 's|Termux|Terxo|g' -e 's|Add termux debug info|Add Terxo debug info|' "$RES/values/strings.xml"
 # Theme matching logo: forest green primary
-grep -q 'terxo_primary' "$RES/values/colors.xml" || sed -i 's|</resources>|    <color name="terxo_primary">#1F1E1D</color>\n    <color name="terxo_accent">#2EE66B</color>\n    <color name="terxo_primary_dark">#171716</color>\n</resources>|' "$RES/values/colors.xml"
+grep -q 'terxo_primary' "$RES/values/colors.xml" || sed -i 's|</resources>|    <color name="terxo_primary">#0B3D2E</color>\n    <color name="terxo_accent">#2EE66B</color>\n    <color name="terxo_primary_dark">#072A20</color>\n</resources>|' "$RES/values/colors.xml"
 sed -i 's|@color/black|@color/terxo_primary|g' "$RES/values/themes.xml" 2>/dev/null || true
-find termux-apps-main -path '*/res/*/*.xml' -exec sed -i 's|@color/red_400|@color/terxo_primary|g; s|@color/red_800|@color/terxo_primary_dark|g; s|#F44336|#1F1E1D|g; s|#D32F2F|#171716|g; s|name="red_400">#FF0000|name="red_400">#1F1E1D|g' {} + 2>/dev/null || true
+find termux-apps-main -path '*/res/*/*.xml' -exec sed -i 's|@color/red_400|@color/terxo_primary|g; s|@color/red_800|@color/terxo_primary_dark|g; s|#F44336|#0B3D2E|g; s|#D32F2F|#072A20|g; s|name="red_400">#FF0000|name="red_400">#0B3D2E|g' {} + 2>/dev/null || true
 
 # Launcher icons (Bold T Cursor), generated so the repo needs no binaries
 python3 scripts/generate_icons.py "$RES"
@@ -465,7 +465,7 @@ fi
 # open, no exit/restart needed), compact drawer buttons, toolbar color.
 COLORSCHEME=$(find termux-apps-main -name TerminalColorScheme.java | head -1)
 if [ -n "$COLORSCHEME" ]; then
-  sed -i 's|0xffffffff, 0xff000000, 0xffffffff};|0xfff5f4f0, 0xff1f1e1d, 0xff2ee66b};|' "$COLORSCHEME"
+  sed -i 's|0xffffffff, 0xff000000, 0xffffffff};|0xfff5f4f0, 0xff0b3d2e, 0xff2ee66b};|' "$COLORSCHEME"
   echo "[*] Default terminal colors set"
 fi
 PROPCONST=$(find termux-apps-main -name TermuxPropertyConstants.java | head -1)
@@ -483,7 +483,7 @@ for LAYOUT in $(find termux-apps-main -name activity_termux.xml); do
 python3 - "$LAYOUT" <<'PYEOF3'
 import pathlib,sys,re
 p=pathlib.Path(sys.argv[1]); t=p.read_text()
-t=t.replace('android:background="@color/black"','android:background="#1F1E1D"')
+t=t.replace('android:background="@color/black"','android:background="#0B3D2E"')
 t=re.sub(r'(style="\?android:attr/buttonBarStyle"[^>]*android:orientation=")vertical(")',r'\1horizontal\2',t)
 t=t.replace('android:id="@+id/left_drawer"','android:id="@+id/left_drawer" android:paddingBottom="120dp" android:clipToPadding="false"',1)
 def compact(m):
@@ -508,7 +508,7 @@ p=pathlib.Path(sys.argv[1]); t=p.read_text()
 def btn(i,txt,col="#F5F4F0"):
     return '<com.google.android.material.button.MaterialButton android:id="@+id/%s" style="?android:attr/buttonBarButtonStyle" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:layout_margin="4dp" android:textColor="%s" android:textSize="12sp" app:backgroundTint="#2A2A28" app:cornerRadius="12dp" android:text="%s" />' % (i,col,txt)
 drawer = (
-'<LinearLayout android:id="@+id/left_drawer" android:layout_width="260dp" android:layout_height="match_parent" android:layout_gravity="start" android:orientation="vertical" android:background="#1F1E1D" android:padding="8dp">'
+'<LinearLayout android:id="@+id/left_drawer" android:layout_width="260dp" android:layout_height="match_parent" android:layout_gravity="start" android:orientation="vertical" android:background="#0B3D2E" android:padding="8dp">'
 '<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">'
 '<ImageButton android:id="@+id/settings_button" android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_settings" android:background="@null" android:contentDescription="@string/action_open_settings" app:tint="#2EE66B" /></LinearLayout>'
 '<ListView android:id="@+id/terminal_sessions_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:choiceMode="singleChoice" android:longClickable="true" android:divider="#2A2A28" android:dividerHeight="1dp" />'
@@ -523,3 +523,6 @@ assert n==1
 p.write_text(t2)
 PYEOF6
 done
+
+# Terxo V0.6 theme: muse dark everywhere from first install, no black flash
+find termux-apps-main -path '*/res/*/*.xml' -exec sed -i 's|@color/black|@color/terxo_primary|g; s|#FF000000|#FF1F1E1D|g; s|name="black">#000000|name="black">#0B3D2E|g' {} + 2>/dev/null || true

@@ -126,7 +126,7 @@ EOF
     fi
     cat > "$HOME_DIR/.termux/colors.properties" <<'EOF'
 # Terxo theme (matches Bold T logo)
-background=#1F1E1D
+background=#0B3D2E
 foreground=#F5F4F0
 cursor=#2EE66B
 color0=#2A2A28
