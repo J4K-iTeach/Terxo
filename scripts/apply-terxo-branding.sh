@@ -31,7 +31,7 @@ done
 # 95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3 is
 # corroborated by FreeBSD ports and OpenEmbedded. Guarded per version so
 # a future upstream version bump keeps its own URL/checksum.
-# Build #38 (V0.6) died the same way after upstream bumped fontconfig to
+# Build #38 (V0.7) died the same way after upstream bumped fontconfig to
 # 2.19.0 (expected 9fe4b689..., got fd1e8b50...). Official 2.19.0
 # release tar.xz sha256
 # 726aa8ef573c08ae3a721ed537dea45070bd23f531b369a5b65034f4e3553227 was
@@ -128,7 +128,7 @@ grep -rl 'prdownloads\.sourceforge\.net' termux-packages-main/packages/*/build.s
 # App label + version
 sed -i -e 's|>com\.j4k\.terxo<|>Terxo<|g' -e 's|ENTITY TERMUX_APP_NAME "Termux"|ENTITY TERMUX_APP_NAME "Terxo"|' \
     "$RES/values/strings.xml"
-sed -i -E 's|versionName "[^"]+"|versionName "0.6.0-beta"|' "$APP/app/build.gradle"
+sed -i -E 's|versionName "[^"]+"|versionName "0.7.0-beta"|' "$APP/app/build.gradle"
 sed -i -e 's|>Donate<|>Donate (Coming Soon)<|' -e 's|Termux|Terxo|g' -e 's|Add termux debug info|Add Terxo debug info|' "$RES/values/strings.xml"
 # Theme matching logo: forest green primary
 grep -q 'terxo_primary' "$RES/values/colors.xml" || sed -i 's|</resources>|    <color name="terxo_primary">#0B3D2E</color>\n    <color name="terxo_accent">#2EE66B</color>\n    <color name="terxo_primary_dark">#072A20</color>\n</resources>|' "$RES/values/colors.xml"
@@ -200,7 +200,7 @@ EOF
 sed -i 's|>About<|>About Terxo<|' "$RES/values/strings.xml"
 PREFS=$(find termux-apps-main -name root_preferences.xml | head -1)
 if [ -n "$PREFS" ]; then
-  sed -i 's|app:title="@string/about_preference_title"|app:title="@string/about_preference_title" app:summary="Terxo V0.6 (BETA) © 2026 J4K iTeach All rights reserved."|' "$PREFS"
+  sed -i 's|app:title="@string/about_preference_title"|app:title="@string/about_preference_title" app:summary="Terxo V0.7 (BETA) © 2026 J4K iTeach All rights reserved."|' "$PREFS"
 fi
 
 # Settings UI: Material icons + summaries (Material 3 style)
@@ -243,7 +243,7 @@ if [ -n "$SETTINGS2" ]; then
 python3 - "$SETTINGS2" <<'PYEOF4'
 import pathlib,sys,re
 p=pathlib.Path(sys.argv[1]); t=p.read_text()
-custom='aboutString.append("# Terxo V0.6 (BETA)" + "\\n\\n" + "Powered by J4K iTeach" + "\\n\\n## Links\\n\\n[Terxo on GitHub](https://github.com/J4K-iTeach/Terxo)\\n[Terxo Releases](https://github.com/J4K-iTeach/Terxo/releases)\\n");'
+custom='aboutString.append("# Terxo V0.7 (BETA)" + "\\n\\n" + "Powered by J4K iTeach" + "\\n\\n## Links\\n\\n[Terxo on GitHub](https://github.com/J4K-iTeach/Terxo)\\n[Terxo Releases](https://github.com/J4K-iTeach/Terxo/releases)\\n");'
 t=re.sub(r'aboutString\.append\(TermuxUtils\.getAppInfoMarkdownString[^;]+;',lambda m:custom,t)
 t=re.sub(r'aboutString\.append\("\\n\\n"\)\.append\(TermuxUtils\.getImportantLinksMarkdownString\(context\)\);','',t)
 print('[*] About Terxo-only:', 'Terxo on GitHub' in t, 'getImportantLinks' not in t)
@@ -404,7 +404,7 @@ if ! grep -q 'Terxo V0.3 helper' "$BASHRC"; then
     {
         echo ''
         echo '# Terxo V0.3 helper: install/update the terxo command'
-        echo 'if ! grep -q "0.6.0-beta" "$PREFIX/bin/terxo" 2>/dev/null; then'
+        echo 'if ! grep -q "0.7.0-beta" "$PREFIX/bin/terxo" 2>/dev/null; then'
         echo '  mkdir -p "$PREFIX/bin"'
         echo "  cat > \"\$PREFIX/bin/terxo\" <<'TERXO_EOF'"
         cat scripts/terxo
@@ -417,7 +417,7 @@ if ! grep -q 'Terxo V0.3 helper' "$BASHRC"; then
         echo 'sed -i "s/termux-setup-package-manager/terxo-setup-package-manager/g" "$PREFIX"/lib/python*/debpython/files.py 2>/dev/null || true'
         echo 'sed -i "s/termux-setup-package-manager/terxo-setup-package-manager/g" "$PREFIX/bin/pkg" 2>/dev/null || true'
         echo 'export TERMUX_PKG_NO_MIRROR_SELECT=1 # Terxo: never rotate to official Termux mirrors'
-        echo 'grep -q "Terxo V0.6" "$HOME/.termux/termux.properties" 2>/dev/null || { "$PREFIX/bin/terxo" setup >/dev/null 2>&1; "$PREFIX/bin/terxo" reload-settings >/dev/null 2>&1; } || true'
+        echo 'grep -q "Terxo V0.7" "$HOME/.termux/termux.properties" 2>/dev/null || { "$PREFIX/bin/terxo" setup >/dev/null 2>&1; "$PREFIX/bin/terxo" reload-settings >/dev/null 2>&1; } || true'
     } >> "$BASHRC"
 fi
 
@@ -510,7 +510,7 @@ p.write_text(t); print('[*] Drawer compact + toolbar color')
 PYEOF3
 done
 
-# Terxo V0.6: deterministic drawer rewrite (generator layout differs from
+# Terxo V0.7: deterministic drawer rewrite (generator layout differs from
 # upstream master: vertical huge buttons, My Tools row lost). Replace the
 # whole left_drawer with known compact structure, preserving all IDs,
 # including drawer_buttons (TermuxActivity.java:706 in Build #39 failed
@@ -535,7 +535,7 @@ drawer = (
 '</LinearLayout>'
 '</LinearLayout>')
 t2,n=re.subn(r'<LinearLayout[^>]*android:id="@\+id/left_drawer".*?</LinearLayout>\s*(?=</androidx\.drawerlayout)',lambda m:drawer+"\n",t,count=1,flags=re.S)
-print('[*] V0.6 drawer rewrite:',n)
+print('[*] V0.7 drawer rewrite:',n)
 assert n==1
 for required_id in ("left_drawer","settings_button","terminal_sessions_list","drawer_buttons","my_tools_button","terxo_tools_button","toggle_keyboard_button","new_session_button","new_window_button"):
     assert '@+id/'+required_id in t2, required_id
@@ -543,12 +543,50 @@ p.write_text(t2)
 PYEOF6
 done
 
-# Terxo V0.6 theme: muse dark everywhere from first install, no black flash
+# Terxo V0.7 theme: muse dark everywhere from first install, no black flash
 find termux-apps-main -path '*/res/*/*.xml' -exec sed -i 's|@color/black|@color/terxo_primary|g; s|#FF000000|#FF0B3D2E|g; s|name="black">#000000|name="black">#0B3D2E|g' {} + 2>/dev/null || true
 
-# Terxo V0.6 containers: compact session rows + button containers
+# Terxo V0.7 containers: compact session rows + button containers
 mkdir -p "$RES/layout"
 cat > "$RES/layout/terxo_session_item.xml" <<'ITEMEOF'
 <TextView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/text1" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="12dp" android:textColor="#F5F4F0" android:textSize="14sp" android:background="#0B3D2E" />
 ITEMEOF
 find termux-apps-main -name 'TermuxSessionsListViewController.java' -exec sed -i 's|android.R.layout.simple_list_item_1|R.layout.terxo_session_item|g' {} + 2>/dev/null || true
+
+# Terxo V0.7 Minimal Pro fixes
+find termux-apps-main -path '*/res/layout/activity_termux.xml' -exec sed -i 's/android:layout_marginHorizontal="3dp"/android:layout_marginHorizontal="0dp"/g' {} + 2>/dev/null || true
+find termux-apps-main -path '*/res/*/*.xml' -exec sed -i 's|#FF000000|#FF0B3D2E|g; s|name="black">#000000|name="black">#0B3D2E|g; s|@color/black|@color/terxo_primary|g' {} + 2>/dev/null || true
+python3 - <<'PYEOF'
+import glob,re
+for f in glob.glob('termux-apps-main/**/activity_termux.xml',recursive=True):
+ t=open(f).read()
+ t=t.replace('btn("toggle_keyboard_button","Keyboard")','btn("toggle_keyboard_button","Keyboard")')
+ # hide keyboard button, fit text one line
+ t=re.sub(r'(<com\.google\.android\.material\.button\.MaterialButton[^>]*android:id="@\+id/toggle_keyboard_button")',r'\1 android:visibility="gone"',t)
+ t=t.replace('android:textSize="12sp"','android:textSize="11sp" android:maxLines="1" android:ellipsize="end"')
+ open(f,'w').write(t)
+PYEOF
+# session row forest compact
+cat > "$RES/layout/terxo_session_item.xml" <<'ITEMEOF'
+<TextView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/text1" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="12dp" android:textColor="#FFFFFF" android:textSize="14sp" android:background="#14532D" />
+ITEMEOF
+# listeners after rewrite, battery/storage/update popup on create
+ACTIVITY3=$(find termux-apps-main -name TermuxActivity.java | head -1)
+if [ -n "$ACTIVITY3" ]; then
+python3 - "$ACTIVITY3" <<'PYEOF'
+import sys
+f=sys.argv[1];t=open(f).read()
+if 'terxo_tools_button).setOnClickListener' not in t:
+ inject='''findViewById(R.id.my_tools_button).setOnClickListener(v -> { getDrawer().closeDrawers(); if (getCurrentSession()!=null) getCurrentSession().write("terxo mytools\\r"); });
+        findViewById(R.id.terxo_tools_button).setOnClickListener(v -> { getDrawer().closeDrawers(); if (getCurrentSession()!=null) getCurrentSession().write("terxo tools\\r"); });
+        '''
+ t=t.replace('setSettingsButtonView();',inject+'setSettingsButtonView();',1)
+if 'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS' not in t:
+ inject2='''try { android.os.PowerManager pm=(android.os.PowerManager)getSystemService(POWER_SERVICE); if(pm!=null && !pm.isIgnoringBatteryOptimizations(getPackageName())) startActivity(new android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:"+getPackageName()))); } catch(Exception e) {}
+        try { if (android.os.Build.VERSION.SDK_INT>=23 && checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)!=android.content.pm.PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE, android.Manifest.permission.READ_EXTERNAL_STORAGE}, 7001); } catch(Exception e) {}
+        new Thread(() -> { try { java.net.URL u=new java.net.URL("https://api.github.com/repos/J4K-iTeach/Terxo/releases/latest"); java.net.HttpURLConnection c=(java.net.HttpURLConnection)u.openConnection(); c.setConnectTimeout(4000); java.io.BufferedReader r=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream())); StringBuilder sb=new StringBuilder(); String line; while((line=r.readLine())!=null) sb.append(line); String tag=new org.json.JSONObject(sb.toString()).optString("tag_name",""); if(!tag.isEmpty() && !tag.contains("0.7")) runOnUiThread(() -> new android.app.AlertDialog.Builder(this).setTitle("Terxo update available").setMessage("New release "+tag+" is available.").setPositiveButton("Update",(d,w)->startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/J4K-iTeach/Terxo/releases")))).setNegativeButton("Later",null).show()); } catch(Exception e) {} }).start();
+        '''
+ t=t.replace('setSettingsButtonView();',inject2+'setSettingsButtonView();',1)
+open(f,'w').write(t)
+PYEOF
+fi
