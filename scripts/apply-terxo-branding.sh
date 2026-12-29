@@ -114,6 +114,20 @@ if [ -f "$DOXYGEN_BUILD" ] && grep -qE 'TERMUX_PKG_VERSION="?1\.19\.0"?' "$DOXYG
     echo "[*] doxygen: updated 1.19.0 archive sha256"
 fi
 
+# V0.9 Build #44 attempts #1 and #2 both died building git/aarch64:
+# archive.apache.org reset the apr-1.7.6.tar.bz2 download connection
+# (curl 35, 0 bytes, every retry), not a Terxo code/checksum error.
+# Point apr at Apache's dlcdn mirror instead; same official tarball
+# (apr-1.7.6.tar.bz2 listed on dlcdn.apache.org/apr/), still
+# checksum-verified by the package build itself. Guarded to the
+# archive.apache.org URL so an upstream recipe change is untouched.
+APR_BUILD="termux-packages-main/packages/apr/build.sh"
+if [ -f "$APR_BUILD" ] && grep -q 'archive\.apache\.org/dist/apr/' "$APR_BUILD"; then
+    sed -i 's#https://archive\.apache\.org/dist/apr/#https://dlcdn.apache.org/apr/#' "$APR_BUILD"
+    grep -q 'dlcdn\.apache\.org/apr/' "$APR_BUILD" && ! grep -q 'archive\.apache\.org/dist/apr/' "$APR_BUILD" || { echo "[!] apr dlcdn mirror fix did not apply"; exit 1; }
+    echo "[*] apr: download via dlcdn.apache.org mirror"
+fi
+
 # Build #5 died on mirrors.kernel.org (gawk, while building apt).
 # Point every GNU download at Berkeley OCF mirror (ftp.gnu.org timed out
 # on gmp in Repository #6; OCF file checksum verified identical).
