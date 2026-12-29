@@ -506,7 +506,7 @@ python3 - "$LAYOUT" <<'PYEOF6'
 import pathlib,sys,re
 p=pathlib.Path(sys.argv[1]); t=p.read_text()
 def btn(i,txt,col="#F5F4F0"):
-    return '<com.google.android.material.button.MaterialButton android:id="@+id/%s" style="?android:attr/buttonBarButtonStyle" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:layout_margin="4dp" android:textColor="%s" android:textSize="12sp" app:backgroundTint="#2A2A28" app:cornerRadius="12dp" android:text="%s" />' % (i,col,txt)
+    return '<com.google.android.material.button.MaterialButton android:id="@+id/%s" style="?android:attr/buttonBarButtonStyle" android:layout_width="0dp" android:layout_height="44dp" android:minHeight="44dp" android:paddingTop="0dp" android:paddingBottom="0dp" android:layout_weight="1" android:layout_margin="4dp" android:textColor="%s" android:textSize="12sp" app:backgroundTint="#2A2A28" app:cornerRadius="12dp" android:text="%s" />' % (i,col,txt)
 drawer = (
 '<LinearLayout android:id="@+id/left_drawer" android:layout_width="260dp" android:layout_height="match_parent" android:layout_gravity="start" android:orientation="vertical" android:background="#0B3D2E" android:padding="8dp">'
 '<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">'
@@ -526,3 +526,10 @@ done
 
 # Terxo V0.6 theme: muse dark everywhere from first install, no black flash
 find termux-apps-main -path '*/res/*/*.xml' -exec sed -i 's|@color/black|@color/terxo_primary|g; s|#FF000000|#FF0B3D2E|g; s|name="black">#000000|name="black">#0B3D2E|g' {} + 2>/dev/null || true
+
+# Terxo V0.6 containers: compact session rows + button containers
+mkdir -p "$RES/layout"
+cat > "$RES/layout/terxo_session_item.xml" <<'ITEMEOF'
+<TextView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/text1" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="12dp" android:textColor="#F5F4F0" android:textSize="14sp" android:background="#0B3D2E" />
+ITEMEOF
+find termux-apps-main -name 'TermuxSessionsListViewController.java' -exec sed -i 's|android.R.layout.simple_list_item_1|R.layout.terxo_session_item|g' {} + 2>/dev/null || true
