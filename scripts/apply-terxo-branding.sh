@@ -525,4 +525,4 @@ PYEOF6
 done
 
 # Terxo V0.6 theme: muse dark everywhere from first install, no black flash
-find termux-apps-main -path '*/res/*/*.xml' -exec sed -i 's|@color/black|@color/terxo_primary|g; s|#FF000000|#FF1F1E1D|g; s|name="black">#000000|name="black">#0B3D2E|g' {} + 2>/dev/null || true
+find termux-apps-main -path '*/res/*/*.xml' -exec sed -i 's|@color/black|@color/terxo_primary|g; s|#FF000000|#FF0B3D2E|g; s|name="black">#000000|name="black">#0B3D2E|g' {} + 2>/dev/null || true
