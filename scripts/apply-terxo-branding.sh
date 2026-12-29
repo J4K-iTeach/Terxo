@@ -512,7 +512,10 @@ done
 
 # Terxo V0.6: deterministic drawer rewrite (generator layout differs from
 # upstream master: vertical huge buttons, My Tools row lost). Replace the
-# whole left_drawer with known compact structure, preserving all IDs.
+# whole left_drawer with known compact structure, preserving all IDs,
+# including drawer_buttons (TermuxActivity.java:706 in Build #39 failed
+# compileDebugJavaWithJavac with "cannot find symbol R.id.drawer_buttons"
+# because the first rewrite dropped that container ID).
 for LAYOUT in $(find termux-apps-main -name activity_termux.xml); do
 python3 - "$LAYOUT" <<'PYEOF6'
 import pathlib,sys,re
@@ -524,14 +527,18 @@ drawer = (
 '<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">'
 '<ImageButton android:id="@+id/settings_button" android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_settings" android:background="@null" android:contentDescription="@string/action_open_settings" app:tint="#2EE66B" /></LinearLayout>'
 '<ListView android:id="@+id/terminal_sessions_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:choiceMode="singleChoice" android:longClickable="true" android:divider="#2A2A28" android:dividerHeight="1dp" />'
+'<LinearLayout android:id="@+id/drawer_buttons" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">'
 '<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">'
 + btn("my_tools_button","My Tools") + btn("terxo_tools_button","Terxo Tools","#2EE66B") + '</LinearLayout>'
 '<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">'
 + btn("toggle_keyboard_button","@string/action_toggle_soft_keyboard") + btn("new_session_button","@string/action_new_session") + btn("new_window_button","New Window") + '</LinearLayout>'
+'</LinearLayout>'
 '</LinearLayout>')
 t2,n=re.subn(r'<LinearLayout[^>]*android:id="@\+id/left_drawer".*?</LinearLayout>\s*(?=</androidx\.drawerlayout)',lambda m:drawer+"\n",t,count=1,flags=re.S)
 print('[*] V0.6 drawer rewrite:',n)
 assert n==1
+for required_id in ("left_drawer","settings_button","terminal_sessions_list","drawer_buttons","my_tools_button","terxo_tools_button","toggle_keyboard_button","new_session_button","new_window_button"):
+    assert '@+id/'+required_id in t2, required_id
 p.write_text(t2)
 PYEOF6
 done
