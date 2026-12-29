@@ -91,6 +91,29 @@ for XKB_BUILD in termux-packages-main/packages/xkeyboard-config/build.sh termux-
     fi
 done
 
+# V0.9 Build #43 died building apt: doxygen 1.19.0 was tagged
+# upstream 2026-12-29 and the GitHub-generated Release_1_19_0.tar.gz
+# archive no longer matches the checksum pinned in the
+# termux-packages recipe (expected fe9147d5..., got ee96512b...),
+# not a Terxo code error. No official 1.19.0 src tarball asset
+# exists yet (release has only generated archives; doxygen.nl is
+# Cloudflare-challenged), and pinning 1.18.0 breaks upstream's
+# 0001-disable-ipo.patch (context changed in 1.19.0), so update the
+# pinned sha256 to the current archive hash instead. Verified by
+# downloading Release_1_19_0.tar.gz independently (10169696 bytes,
+# sha256 ee96512bf40caac55e7e98f68caa836d4a8b60fd91734287b2f6d12b4daf00a8,
+# top dir doxygen-Release_1_19_0/, VERSION 1.19.0, ipo patch
+# applies clean). Guarded to 1.19.0 + the stale hash so a future
+# upstream recipe fix or version bump keeps its own checksum.
+# Generated-archive hashes can drift again; if this recurs, pin an
+# official release tarball once upstream publishes one.
+DOXYGEN_BUILD="termux-packages-main/packages/doxygen/build.sh"
+if [ -f "$DOXYGEN_BUILD" ] && grep -qE 'TERMUX_PKG_VERSION="?1\.19\.0"?' "$DOXYGEN_BUILD" && grep -q 'fe9147d5d423cf2433dc8e5190429b16fa97caecd381c285b622502fb54203b6' "$DOXYGEN_BUILD"; then
+    sed -i -E 's#^TERMUX_PKG_SHA256=.*#TERMUX_PKG_SHA256=ee96512bf40caac55e7e98f68caa836d4a8b60fd91734287b2f6d12b4daf00a8#' "$DOXYGEN_BUILD"
+    grep -q 'ee96512bf40caac55e7e98f68caa836d4a8b60fd91734287b2f6d12b4daf00a8' "$DOXYGEN_BUILD" || { echo "[!] doxygen checksum fix did not apply"; exit 1; }
+    echo "[*] doxygen: updated 1.19.0 archive sha256"
+fi
+
 # Build #5 died on mirrors.kernel.org (gawk, while building apt).
 # Point every GNU download at Berkeley OCF mirror (ftp.gnu.org timed out
 # on gmp in Repository #6; OCF file checksum verified identical).
