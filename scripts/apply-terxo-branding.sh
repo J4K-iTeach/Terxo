@@ -29,13 +29,25 @@ done
 # not a Terxo code error. Use the official fontconfig release tar.xz
 # from the same GitLab project instead; its sha256
 # 95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3 is
-# corroborated by FreeBSD ports and OpenEmbedded. Guarded to 2.18.4 so
+# corroborated by FreeBSD ports and OpenEmbedded. Guarded per version so
 # a future upstream version bump keeps its own URL/checksum.
+# Build #38 (V0.6) died the same way after upstream bumped fontconfig to
+# 2.19.0 (expected 9fe4b689..., got fd1e8b50...). Official 2.19.0
+# release tar.xz sha256
+# 726aa8ef573c08ae3a721ed537dea45070bd23f531b369a5b65034f4e3553227 was
+# verified by downloading fontconfig-2.19.0.tar.xz (911004 bytes, top
+# dir fontconfig-2.19.0/) and matches the OpenEmbedded upgrade patch.
 FC_BUILD="termux-packages-main/packages/fontconfig/build.sh"
+FC_SHA256=""
 if [ -f "$FC_BUILD" ] && grep -q 'TERMUX_PKG_VERSION="2.18.4"' "$FC_BUILD"; then
+    FC_SHA256="95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3"
+elif [ -f "$FC_BUILD" ] && grep -q 'TERMUX_PKG_VERSION="2.19.0"' "$FC_BUILD"; then
+    FC_SHA256="726aa8ef573c08ae3a721ed537dea45070bd23f531b369a5b65034f4e3553227"
+fi
+if [ -n "$FC_SHA256" ]; then
     sed -i -E 's#^TERMUX_PKG_SRCURL=.*#TERMUX_PKG_SRCURL="https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/$TERMUX_PKG_VERSION/fontconfig-$TERMUX_PKG_VERSION.tar.xz"#' "$FC_BUILD"
-    sed -i -E 's#^TERMUX_PKG_SHA256=.*#TERMUX_PKG_SHA256=95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3#' "$FC_BUILD"
-    grep -q 'packages/generic/fontconfig' "$FC_BUILD" && grep -q '95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3' "$FC_BUILD" || { echo "[!] fontconfig release-tarball fix did not apply"; exit 1; }
+    sed -i -E "s#^TERMUX_PKG_SHA256=.*#TERMUX_PKG_SHA256=$FC_SHA256#" "$FC_BUILD"
+    grep -q 'packages/generic/fontconfig' "$FC_BUILD" && grep -q "$FC_SHA256" "$FC_BUILD" || { echo "[!] fontconfig release-tarball fix did not apply"; exit 1; }
     echo "[*] fontconfig: official release tar.xz + pinned sha256"
 fi
 
