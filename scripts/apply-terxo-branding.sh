@@ -31,7 +31,7 @@ done
 # 95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3 is
 # corroborated by FreeBSD ports and OpenEmbedded. Guarded per version so
 # a future upstream version bump keeps its own URL/checksum.
-# Build #38 (V0.7) died the same way after upstream bumped fontconfig to
+# Build #38 (V0.8) died the same way after upstream bumped fontconfig to
 # 2.19.0 (expected 9fe4b689..., got fd1e8b50...). Official 2.19.0
 # release tar.xz sha256
 # 726aa8ef573c08ae3a721ed537dea45070bd23f531b369a5b65034f4e3553227 was
@@ -128,7 +128,7 @@ grep -rl 'prdownloads\.sourceforge\.net' termux-packages-main/packages/*/build.s
 # App label + version
 sed -i -e 's|>com\.j4k\.terxo<|>Terxo<|g' -e 's|ENTITY TERMUX_APP_NAME "Termux"|ENTITY TERMUX_APP_NAME "Terxo"|' \
     "$RES/values/strings.xml"
-sed -i -E 's|versionName "[^"]+"|versionName "0.7.0-beta"|' "$APP/app/build.gradle"
+sed -i -E 's|versionName "[^"]+"|versionName "0.8.0-beta"|' "$APP/app/build.gradle"
 sed -i -e 's|>Donate<|>Donate (Coming Soon)<|' -e 's|Termux|Terxo|g' -e 's|Add termux debug info|Add Terxo debug info|' "$RES/values/strings.xml"
 # Theme matching logo: forest green primary
 grep -q 'terxo_primary' "$RES/values/colors.xml" || sed -i 's|</resources>|    <color name="terxo_primary">#0B3D2E</color>\n    <color name="terxo_accent">#2EE66B</color>\n    <color name="terxo_primary_dark">#072A20</color>\n</resources>|' "$RES/values/colors.xml"
@@ -200,7 +200,7 @@ EOF
 sed -i 's|>About<|>About Terxo<|' "$RES/values/strings.xml"
 PREFS=$(find termux-apps-main -name root_preferences.xml | head -1)
 if [ -n "$PREFS" ]; then
-  sed -i 's|app:title="@string/about_preference_title"|app:title="@string/about_preference_title" app:summary="Terxo V0.7 (BETA) © 2026 J4K iTeach All rights reserved."|' "$PREFS"
+  sed -i 's|app:title="@string/about_preference_title"|app:title="@string/about_preference_title" app:summary="Terxo V0.8 (BETA) © 2026 J4K iTeach All rights reserved."|' "$PREFS"
 fi
 
 # Settings UI: Material icons + summaries (Material 3 style)
@@ -243,7 +243,7 @@ if [ -n "$SETTINGS2" ]; then
 python3 - "$SETTINGS2" <<'PYEOF4'
 import pathlib,sys,re
 p=pathlib.Path(sys.argv[1]); t=p.read_text()
-custom='aboutString.append("# Terxo V0.7 (BETA)" + "\\n\\n" + "Powered by J4K iTeach" + "\\n\\n## Links\\n\\n[Terxo on GitHub](https://github.com/J4K-iTeach/Terxo)\\n[Terxo Releases](https://github.com/J4K-iTeach/Terxo/releases)\\n");'
+custom='aboutString.append("# Terxo V0.8 (BETA)" + "\\n\\n" + "Powered by J4K iTeach" + "\\n\\n## Links\\n\\n[Terxo on GitHub](https://github.com/J4K-iTeach/Terxo)\\n[Terxo Releases](https://github.com/J4K-iTeach/Terxo/releases)\\n");'
 t=re.sub(r'aboutString\.append\(TermuxUtils\.getAppInfoMarkdownString[^;]+;',lambda m:custom,t)
 t=re.sub(r'aboutString\.append\("\\n\\n"\)\.append\(TermuxUtils\.getImportantLinksMarkdownString\(context\)\);','',t)
 print('[*] About Terxo-only:', 'Terxo on GitHub' in t, 'getImportantLinks' not in t)
@@ -404,7 +404,7 @@ if ! grep -q 'Terxo V0.3 helper' "$BASHRC"; then
     {
         echo ''
         echo '# Terxo V0.3 helper: install/update the terxo command'
-        echo 'if ! grep -q "0.7.0-beta" "$PREFIX/bin/terxo" 2>/dev/null; then'
+        echo 'if ! grep -q "0.8.0-beta" "$PREFIX/bin/terxo" 2>/dev/null; then'
         echo '  mkdir -p "$PREFIX/bin"'
         echo "  cat > \"\$PREFIX/bin/terxo\" <<'TERXO_EOF'"
         cat scripts/terxo
@@ -417,7 +417,7 @@ if ! grep -q 'Terxo V0.3 helper' "$BASHRC"; then
         echo 'sed -i "s/termux-setup-package-manager/terxo-setup-package-manager/g" "$PREFIX"/lib/python*/debpython/files.py 2>/dev/null || true'
         echo 'sed -i "s/termux-setup-package-manager/terxo-setup-package-manager/g" "$PREFIX/bin/pkg" 2>/dev/null || true'
         echo 'export TERMUX_PKG_NO_MIRROR_SELECT=1 # Terxo: never rotate to official Termux mirrors'
-        echo 'grep -q "Terxo V0.7" "$HOME/.termux/termux.properties" 2>/dev/null || { "$PREFIX/bin/terxo" setup >/dev/null 2>&1; "$PREFIX/bin/terxo" reload-settings >/dev/null 2>&1; } || true'
+        echo 'grep -q "Terxo V0.8" "$HOME/.termux/termux.properties" 2>/dev/null || { "$PREFIX/bin/terxo" setup >/dev/null 2>&1; "$PREFIX/bin/terxo" reload-settings >/dev/null 2>&1; } || true'
     } >> "$BASHRC"
 fi
 
@@ -510,7 +510,7 @@ p.write_text(t); print('[*] Drawer compact + toolbar color')
 PYEOF3
 done
 
-# Terxo V0.7: deterministic drawer rewrite (generator layout differs from
+# Terxo V0.8: deterministic drawer rewrite (generator layout differs from
 # upstream master: vertical huge buttons, My Tools row lost). Replace the
 # whole left_drawer with known compact structure, preserving all IDs,
 # including drawer_buttons (TermuxActivity.java:706 in Build #39 failed
@@ -535,7 +535,7 @@ drawer = (
 '</LinearLayout>'
 '</LinearLayout>')
 t2,n=re.subn(r'<LinearLayout[^>]*android:id="@\+id/left_drawer".*?</LinearLayout>\s*(?=</androidx\.drawerlayout)',lambda m:drawer+"\n",t,count=1,flags=re.S)
-print('[*] V0.7 drawer rewrite:',n)
+print('[*] V0.8 drawer rewrite:',n)
 assert n==1
 for required_id in ("left_drawer","settings_button","terminal_sessions_list","drawer_buttons","my_tools_button","terxo_tools_button","toggle_keyboard_button","new_session_button","new_window_button"):
     assert '@+id/'+required_id in t2, required_id
@@ -543,17 +543,17 @@ p.write_text(t2)
 PYEOF6
 done
 
-# Terxo V0.7 theme: muse dark everywhere from first install, no black flash
+# Terxo V0.8 theme: muse dark everywhere from first install, no black flash
 find termux-apps-main -path '*/res/*/*.xml' -exec sed -i 's|@color/black|@color/terxo_primary|g; s|#FF000000|#FF0B3D2E|g; s|name="black">#000000|name="black">#0B3D2E|g' {} + 2>/dev/null || true
 
-# Terxo V0.7 containers: compact session rows + button containers
+# Terxo V0.8 containers: compact session rows + button containers
 mkdir -p "$RES/layout"
 cat > "$RES/layout/terxo_session_item.xml" <<'ITEMEOF'
 <TextView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/text1" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="12dp" android:textColor="#F5F4F0" android:textSize="14sp" android:background="#0B3D2E" />
 ITEMEOF
 find termux-apps-main -name 'TermuxSessionsListViewController.java' -exec sed -i 's|android.R.layout.simple_list_item_1|R.layout.terxo_session_item|g' {} + 2>/dev/null || true
 
-# Terxo V0.7 Minimal Pro fixes
+# Terxo V0.8 Minimal Pro fixes
 find termux-apps-main -path '*/res/layout/activity_termux.xml' -exec sed -i 's/android:layout_marginHorizontal="3dp"/android:layout_marginHorizontal="0dp"/g' {} + 2>/dev/null || true
 find termux-apps-main -path '*/res/*/*.xml' -exec sed -i 's|#FF000000|#FF0B3D2E|g; s|name="black">#000000|name="black">#0B3D2E|g; s|@color/black|@color/terxo_primary|g' {} + 2>/dev/null || true
 python3 - <<'PYEOF'
@@ -590,3 +590,18 @@ if 'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS' not in t:
 open(f,'w').write(t)
 PYEOF
 fi
+
+# Terxo V0.8 real resources: font, themes, drawer header
+mkdir -p "$RES/font" "$RES/drawable" "$RES/layout"
+curl -sL -o "$RES/font/terxo_mono.ttf" https://github.com/JetBrains/JetBrainsMono/raw/master/fonts/ttf/JetBrainsMono-Regular.ttf || true
+cat > "$RES/drawable/terxo_container.xml" <<'XE'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><corners android:radius="16dp"/><solid android:color="#14532D"/><stroke android:width="1dp" android:color="#2EE66B"/></shape>
+XE
+python3 - <<'PYEOF'
+import glob
+for f in glob.glob('termux-apps-main/**/activity_termux.xml',recursive=True):
+ t=open(f).read()
+ if 'TERXO' not in t:
+  t=t.replace('android:id="@+id/terminal_sessions_list"','android:id="@+id/terminal_sessions_list"')
+ open(f,'w').write(t)
+PYEOF

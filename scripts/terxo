@@ -1,11 +1,11 @@
 #!/bin/sh
-# Terxo V0.7 helper command.
+# Terxo V0.8 helper command.
 # Safe by default: it never runs the official Termux package repository
 # against a Terxo (com.j4k.terxo) prefix, because official packages are
 # built for /data/data/com.termux and would break this installation.
 set -eu
 
-TERXO_VERSION="0.7.0-beta"
+TERXO_VERSION="0.8.0-beta"
 PREFIX_DIR="${PREFIX:-/data/data/com.j4k.terxo/files/usr}"
 HOME_DIR="${HOME:-/data/data/com.j4k.terxo/files/home}"
 
@@ -29,7 +29,7 @@ repo_ready() {
 
 cmd_help() {
     cat <<'EOF'
-Terxo V0.7 (BETA)
+Terxo V0.8 (BETA)
 Powered by J4K iTeach
 
 Usage: terxo <command>
@@ -107,12 +107,12 @@ cmd_update() {
 cmd_setup() {
     mkdir -p "$HOME_DIR/.termux"
     props="$HOME_DIR/.termux/termux.properties"
-    if [ -f "$props" ] && grep -q 'Terxo V0.7' "$props"; then
+    if [ -f "$props" ] && grep -q 'Terxo V0.8' "$props"; then
         say "Terxo settings already applied."
     else
         cat > "$props" <<'EOF'
 
-# Terxo V0.7
+# Terxo V0.8
 extra-keys = [['ESC','TAB',{macro:'CTRL c',display:'^C'},{macro:'CTRL z',display:'^Z'},'-','|',{key:'HOME',display:'⌂'},{key:'UP',display:'↑'},{key:'END',display:'⇥'}],[{key:'DEL',display:'⌫'},'/','~','_',{key:'LEFT',display:'←'},{key:'DOWN',display:'↓'},{key:'RIGHT',display:'→'},{macro:'CTRL d',display:'^D'},{macro:'CTRL l',display:'CLR'}]]
 extra-keys-text-all-caps = true
 extra-keys-style = arrows-all
@@ -211,10 +211,10 @@ Quick commands:
 EOF
         say "Welcome message applied."
     fi
-    if ! grep -q 'Terxo V0.7 aliases' "$HOME_DIR/.bashrc" 2>/dev/null; then
+    if ! grep -q 'Terxo V0.8 aliases' "$HOME_DIR/.bashrc" 2>/dev/null; then
         cat >> "$HOME_DIR/.bashrc" <<'EOF'
 
-# Terxo V0.7 aliases
+# Terxo V0.8 aliases
 alias py='python3'
 alias pip='pip3'
 alias ll='ls -la'
