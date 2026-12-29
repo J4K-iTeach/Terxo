@@ -128,6 +128,24 @@ if [ -f "$APR_BUILD" ] && grep -q 'archive\.apache\.org/dist/apr/' "$APR_BUILD";
     echo "[*] apr: download via dlcdn.apache.org mirror"
 fi
 
+# V0.9 Build #46 attempts #1 and #2 both died building apt/aarch64:
+# archive.hadrons.org timed out connecting (curl 28, 0 bytes, every
+# retry) downloading libmd-1.3.0.tar.xz, not a Terxo code/checksum
+# error. Use the Debian pool orig tarball instead; verified by
+# downloading libmd_1.3.0.orig.tar.xz (292952 bytes, top dir
+# libmd-1.3.0/) whose sha256
+# fc0f1eb6b6766470326f2c014693809190e67dba84274a6fbae9d4912d066706
+# is identical to the checksum pinned in the termux-packages recipe
+# (and OpenEmbedded), so only the URL changes. Guarded to 1.3.0 +
+# the archive.hadrons.org URL so a future upstream recipe change or
+# version bump keeps its own URL/checksum.
+LIBMD_BUILD="termux-packages-main/packages/libmd/build.sh"
+if [ -f "$LIBMD_BUILD" ] && grep -qE 'TERMUX_PKG_VERSION="?1\.3\.0"?' "$LIBMD_BUILD" && grep -q 'archive\.hadrons\.org/software/libmd/' "$LIBMD_BUILD"; then
+    sed -i -E 's#^TERMUX_PKG_SRCURL=.*#TERMUX_PKG_SRCURL="https://deb.debian.org/debian/pool/main/libm/libmd/libmd_${TERMUX_PKG_VERSION}.orig.tar.xz"#' "$LIBMD_BUILD"
+    grep -q 'pool/main/libm/libmd' "$LIBMD_BUILD" && grep -q 'fc0f1eb6b6766470326f2c014693809190e67dba84274a6fbae9d4912d066706' "$LIBMD_BUILD" && ! grep -q 'archive\.hadrons\.org' "$LIBMD_BUILD" || { echo "[!] libmd Debian pool mirror fix did not apply"; exit 1; }
+    echo "[*] libmd: official 1.3.0 tarball via Debian pool, pinned sha256 unchanged"
+fi
+
 # Build #5 died on mirrors.kernel.org (gawk, while building apt).
 # Point every GNU download at Berkeley OCF mirror (ftp.gnu.org timed out
 # on gmp in Repository #6; OCF file checksum verified identical).
