@@ -116,12 +116,12 @@ grep -rl 'prdownloads\.sourceforge\.net' termux-packages-main/packages/*/build.s
 # App label + version
 sed -i -e 's|>com\.j4k\.terxo<|>Terxo<|g' -e 's|ENTITY TERMUX_APP_NAME "Termux"|ENTITY TERMUX_APP_NAME "Terxo"|' \
     "$RES/values/strings.xml"
-sed -i -E 's|versionName "[^"]+"|versionName "0.5.0-beta"|' "$APP/app/build.gradle"
+sed -i -E 's|versionName "[^"]+"|versionName "0.6.0-beta"|' "$APP/app/build.gradle"
 sed -i -e 's|>Donate<|>Donate (Coming Soon)<|' -e 's|Termux|Terxo|g' -e 's|Add termux debug info|Add Terxo debug info|' "$RES/values/strings.xml"
 # Theme matching logo: forest green primary
 grep -q 'terxo_primary' "$RES/values/colors.xml" || sed -i 's|</resources>|    <color name="terxo_primary">#1F1E1D</color>\n    <color name="terxo_accent">#2EE66B</color>\n    <color name="terxo_primary_dark">#171716</color>\n</resources>|' "$RES/values/colors.xml"
 sed -i 's|@color/black|@color/terxo_primary|g' "$RES/values/themes.xml" 2>/dev/null || true
-find termux-apps-main -path '*/res/values/*.xml' -exec sed -i 's|@color/red_400|@color/terxo_primary|g; s|@color/red_800|@color/terxo_primary_dark|g; s|#F44336|#1F1E1D|g; s|#D32F2F|#171716|g' {} + 2>/dev/null || true
+find termux-apps-main -path '*/res/*/*.xml' -exec sed -i 's|@color/red_400|@color/terxo_primary|g; s|@color/red_800|@color/terxo_primary_dark|g; s|#F44336|#1F1E1D|g; s|#D32F2F|#171716|g; s|name="red_400">#FF0000|name="red_400">#1F1E1D|g' {} + 2>/dev/null || true
 
 # Launcher icons (Bold T Cursor), generated so the repo needs no binaries
 python3 scripts/generate_icons.py "$RES"
@@ -188,7 +188,7 @@ EOF
 sed -i 's|>About<|>About Terxo<|' "$RES/values/strings.xml"
 PREFS=$(find termux-apps-main -name root_preferences.xml | head -1)
 if [ -n "$PREFS" ]; then
-  sed -i 's|app:title="@string/about_preference_title"|app:title="@string/about_preference_title" app:summary="Terxo V0.5 (BETA) © 2026 J4K iTeach All rights reserved."|' "$PREFS"
+  sed -i 's|app:title="@string/about_preference_title"|app:title="@string/about_preference_title" app:summary="Terxo V0.6 (BETA) © 2026 J4K iTeach All rights reserved."|' "$PREFS"
 fi
 
 # Settings UI: Material icons + summaries (Material 3 style)
@@ -231,7 +231,7 @@ if [ -n "$SETTINGS2" ]; then
 python3 - "$SETTINGS2" <<'PYEOF4'
 import pathlib,sys,re
 p=pathlib.Path(sys.argv[1]); t=p.read_text()
-custom='aboutString.append("# Terxo V0.5 (BETA)" + "\\n\\n" + "Powered by J4K iTeach" + "\\n\\n## Links\\n\\n[Terxo on GitHub](https://github.com/J4K-iTeach/Terxo)\\n[Terxo Releases](https://github.com/J4K-iTeach/Terxo/releases)\\n");'
+custom='aboutString.append("# Terxo V0.6 (BETA)" + "\\n\\n" + "Powered by J4K iTeach" + "\\n\\n## Links\\n\\n[Terxo on GitHub](https://github.com/J4K-iTeach/Terxo)\\n[Terxo Releases](https://github.com/J4K-iTeach/Terxo/releases)\\n");'
 t=re.sub(r'aboutString\.append\(TermuxUtils\.getAppInfoMarkdownString[^;]+;',lambda m:custom,t)
 t=re.sub(r'aboutString\.append\("\\n\\n"\)\.append\(TermuxUtils\.getImportantLinksMarkdownString\(context\)\);','',t)
 print('[*] About Terxo-only:', 'Terxo on GitHub' in t, 'getImportantLinks' not in t)
@@ -392,7 +392,7 @@ if ! grep -q 'Terxo V0.3 helper' "$BASHRC"; then
     {
         echo ''
         echo '# Terxo V0.3 helper: install/update the terxo command'
-        echo 'if ! grep -q "0.5.0-beta" "$PREFIX/bin/terxo" 2>/dev/null; then'
+        echo 'if ! grep -q "0.6.0-beta" "$PREFIX/bin/terxo" 2>/dev/null; then'
         echo '  mkdir -p "$PREFIX/bin"'
         echo "  cat > \"\$PREFIX/bin/terxo\" <<'TERXO_EOF'"
         cat scripts/terxo
@@ -405,7 +405,7 @@ if ! grep -q 'Terxo V0.3 helper' "$BASHRC"; then
         echo 'sed -i "s/termux-setup-package-manager/terxo-setup-package-manager/g" "$PREFIX"/lib/python*/debpython/files.py 2>/dev/null || true'
         echo 'sed -i "s/termux-setup-package-manager/terxo-setup-package-manager/g" "$PREFIX/bin/pkg" 2>/dev/null || true'
         echo 'export TERMUX_PKG_NO_MIRROR_SELECT=1 # Terxo: never rotate to official Termux mirrors'
-        echo 'grep -q "Terxo V0.5" "$HOME/.termux/termux.properties" 2>/dev/null || { "$PREFIX/bin/terxo" setup >/dev/null 2>&1; "$PREFIX/bin/terxo" reload-settings >/dev/null 2>&1; } || true'
+        echo 'grep -q "Terxo V0.6" "$HOME/.termux/termux.properties" 2>/dev/null || { "$PREFIX/bin/terxo" setup >/dev/null 2>&1; "$PREFIX/bin/terxo" reload-settings >/dev/null 2>&1; } || true'
     } >> "$BASHRC"
 fi
 
@@ -496,4 +496,30 @@ def compact(m):
 t=re.sub(r'<com\.google\.android\.material\.button\.MaterialButton[^>]*/>',compact,t)
 p.write_text(t); print('[*] Drawer compact + toolbar color')
 PYEOF3
+done
+
+# Terxo V0.6: deterministic drawer rewrite (generator layout differs from
+# upstream master: vertical huge buttons, My Tools row lost). Replace the
+# whole left_drawer with known compact structure, preserving all IDs.
+for LAYOUT in $(find termux-apps-main -name activity_termux.xml); do
+python3 - "$LAYOUT" <<'PYEOF6'
+import pathlib,sys,re
+p=pathlib.Path(sys.argv[1]); t=p.read_text()
+def btn(i,txt,col="#F5F4F0"):
+    return '<com.google.android.material.button.MaterialButton android:id="@+id/%s" style="?android:attr/buttonBarButtonStyle" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:layout_margin="4dp" android:textColor="%s" android:textSize="12sp" app:backgroundTint="#2A2A28" app:cornerRadius="12dp" android:text="%s" />' % (i,col,txt)
+drawer = (
+'<LinearLayout android:id="@+id/left_drawer" android:layout_width="260dp" android:layout_height="match_parent" android:layout_gravity="start" android:orientation="vertical" android:background="#1F1E1D" android:padding="8dp">'
+'<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">'
+'<ImageButton android:id="@+id/settings_button" android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_settings" android:background="@null" android:contentDescription="@string/action_open_settings" app:tint="#2EE66B" /></LinearLayout>'
+'<ListView android:id="@+id/terminal_sessions_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:choiceMode="singleChoice" android:longClickable="true" android:divider="#2A2A28" android:dividerHeight="1dp" />'
+'<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">'
++ btn("my_tools_button","My Tools") + btn("terxo_tools_button","Terxo Tools","#2EE66B") + '</LinearLayout>'
+'<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">'
++ btn("toggle_keyboard_button","@string/action_toggle_soft_keyboard") + btn("new_session_button","@string/action_new_session") + btn("new_window_button","New Window") + '</LinearLayout>'
+'</LinearLayout>')
+t2,n=re.subn(r'<LinearLayout[^>]*android:id="@\+id/left_drawer".*?</LinearLayout>\s*(?=</androidx\.drawerlayout)',lambda m:drawer+"\n",t,count=1,flags=re.S)
+print('[*] V0.6 drawer rewrite:',n)
+assert n==1
+p.write_text(t2)
+PYEOF6
 done
