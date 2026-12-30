@@ -540,7 +540,7 @@ if [ -n "$PROPCONST" ]; then
 python3 - "$PROPCONST" <<'PYEOF3'
 import pathlib,sys,re
 p=pathlib.Path(sys.argv[1]); t=p.read_text()
-new="public static final String DEFAULT_IVALUE_EXTRA_KEYS = \"[['ESC','TAB',{macro:'CTRL c',display:'^C'},{macro:'CTRL z',display:'^Z'},'-','|',{key:'HOME',display:'\u2302'},{key:'UP',display:'\\u2191'},{key:'END',display:'\u21e5'}],[{key:'DEL',display:'\\u232b'},'/','~','_',{key:'LEFT',display:'\\u2190'},{key:'DOWN',display:'\\u2193'},{key:'RIGHT',display:'\\u2192'},{macro:'CTRL d',display:'^D'},{macro:'CTRL l',display:'CLR'}]]\"; // Terxo 2-row"
+new="public static final String DEFAULT_IVALUE_EXTRA_KEYS = \"[['ESC','CTRL','ALT','TAB','|','~','^',{key:'UP',display:'\u2191'},'KEYBOARD']]\"; // Terxo mockup row"
 t2=re.sub(r'public static final String DEFAULT_IVALUE_EXTRA_KEYS = .*?// Double row',lambda m:new,t,count=1)
 print('[*] Default extra keys 2-row:', t2!=t)
 p.write_text(t2)
@@ -721,3 +721,276 @@ if 'android:text="TERXO"' not in t:
 open(p,'w').write(t)
 PYEOF
 for d in session_background_selected session_background_unselected; do f=$(find termux-apps-main -name "$d.xml" | head -1); [ -n "$f" ] && printf '<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#14532D"/><corners android:radius="12dp"/></shape>\n' > "$f"; done
+
+# ===== TERXO_V10_UI: mockup rebuild (7 screens), whole-layout overwrite =====
+# Runs last: replaces left_drawer + session item outright, overlays top bar
+# and chip row on the terminal, adds splash/bootstrap/permissions/update
+# dialogs, strips the old immediate battery/update injection. Every anchor
+# is asserted; a missing anchor fails the build instead of silently skipping.
+mkdir -p "$RES/layout" "$RES/drawable"
+cat > "$RES/drawable/terxo_card.xml" <<'XE'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><corners android:radius="16dp"/><solid android:color="#0E4A36"/><stroke android:width="1dp" android:color="#1E6B4F"/></shape>
+XE
+cat > "$RES/drawable/terxo_card_dark.xml" <<'XE'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><corners android:radius="20dp"/><solid android:color="#0B3D2E"/><stroke android:width="1dp" android:color="#1E6B4F"/></shape>
+XE
+cat > "$RES/drawable/terxo_icon_tile.xml" <<'XE'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><corners android:radius="12dp"/><solid android:color="#14532D"/></shape>
+XE
+cat > "$RES/drawable/terxo_chip.xml" <<'XE'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><corners android:radius="10dp"/><solid android:color="#0E4A36"/><stroke android:width="1dp" android:color="#1E6B4F"/></shape>
+XE
+cat > "$RES/drawable/terxo_green_btn.xml" <<'XE'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><corners android:radius="14dp"/><solid android:color="#00E67A"/></shape>
+XE
+cat > "$RES/drawable/terxo_outline_btn.xml" <<'XE'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><corners android:radius="14dp"/><solid android:color="#0B3D2E"/><stroke android:width="1dp" android:color="#3E7A63"/></shape>
+XE
+for d in session_background_selected session_background_unselected current_session current_session_black; do
+  f=$(find termux-apps-main -name "$d.xml" | head -1); [ -n "$f" ] && printf '<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#14532D"/><corners android:radius="12dp"/></shape>\n' > "$f"
+done
+# Session item actually used by the adapter (item_terminal_sessions_list)
+ITEM=$(find termux-apps-main -path '*/res/layout/item_terminal_sessions_list.xml' | head -1)
+[ -n "$ITEM" ] || { echo "[!] item_terminal_sessions_list.xml not found"; exit 1; }
+cat > "$ITEM" <<'XE'
+<com.google.android.material.textview.MaterialTextView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/session_title" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" android:background="@drawable/terxo_card" android:ellipsize="end" android:gravity="start|center_vertical" android:maxLines="1" android:paddingStart="14dp" android:paddingEnd="14dp" android:textColor="#FFFFFF" android:textSize="14sp" />
+XE
+cat > "$RES/layout/terxo_session_item.xml" <<'XE'
+<TextView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/text1" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:paddingStart="14dp" android:textColor="#FFFFFF" android:textSize="14sp" android:background="@drawable/terxo_card" />
+XE
+# 01 Splash
+cat > "$RES/layout/terxo_splash.xml" <<'XE'
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#0B3D2E" android:gravity="center" android:orientation="vertical" android:padding="32dp">
+<ImageView android:layout_width="150dp" android:layout_height="150dp" android:src="@drawable/ic_foreground" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="T E R X O" android:textColor="#FFFFFF" android:textSize="34sp" android:textStyle="bold" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Terminal for Android" android:textColor="#B9D8C9" android:textSize="15sp" />
+<ProgressBar style="?android:attr/progressBarStyleHorizontal" android:layout_width="140dp" android:layout_height="6dp" android:layout_marginTop="28dp" android:indeterminate="true" android:indeterminateTint="#00E67A" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="70dp" android:text="v1.0.0-beta" android:textColor="#7FA893" android:textSize="12sp" />
+</LinearLayout>
+XE
+# 02 Bootstrap setup (real state polled in Java; indeterminate, no fake %)
+cat > "$RES/layout/terxo_bootstrap.xml" <<'XE'
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#0B3D2E" android:orientation="vertical" android:padding="24dp">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="T  TERXO" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="36dp" android:text="Installing bootstrap packages" android:textColor="#FFFFFF" android:textSize="27sp" android:textStyle="bold" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Setting up your environment..." android:textColor="#B9D8C9" android:textSize="14sp" />
+<ProgressBar android:id="@+id/terxo_boot_spin" android:layout_width="86dp" android:layout_height="86dp" android:layout_gravity="end" android:layout_marginTop="10dp" android:indeterminateTint="#00E67A" />
+<ProgressBar style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="14dp" android:indeterminate="true" android:indeterminateTint="#00E67A" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:background="@drawable/terxo_card" android:orientation="vertical" android:padding="18dp">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="7dp" android:paddingBottom="7dp" android:text="✓  Updating package lists" android:textColor="#E8F5EE" android:textSize="14sp" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="7dp" android:paddingBottom="7dp" android:text="✓  Installing bash" android:textColor="#E8F5EE" android:textSize="14sp" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="7dp" android:paddingBottom="7dp" android:text="✓  Installing coreutils" android:textColor="#E8F5EE" android:textSize="14sp" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="7dp" android:paddingBottom="7dp" android:text="✓  Installing ncurses-utils" android:textColor="#E8F5EE" android:textSize="14sp" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="7dp" android:paddingBottom="7dp" android:text="✓  Installing command-not-found" android:textColor="#E8F5EE" android:textSize="14sp" />
+<TextView android:id="@+id/terxo_boot_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="7dp" android:paddingBottom="7dp" android:text="◌  Setting up proot-distro..." android:textColor="#00E67A" android:textSize="14sp" />
+</LinearLayout>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:background="@drawable/terxo_chip" android:padding="10dp" android:text="▦  Bootstrap packages    ⬇  aarch64    ◷  First setup" android:textColor="#B9D8C9" android:textSize="12sp" />
+<TextView android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="26dp" android:background="@drawable/terxo_green_btn" android:gravity="center" android:text="Installing..." android:textColor="#06351F" android:textSize="16sp" android:textStyle="bold" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:gravity="center" android:text="Do not close Terxo" android:textColor="#B9D8C9" android:textSize="13sp" />
+</LinearLayout>
+XE
+# 05 Permissions
+cat > "$RES/layout/terxo_permissions.xml" <<'XE'
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#0B3D2E" android:orientation="vertical" android:padding="24dp">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="T  TERXO" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="34dp" android:text="Allow Terxo to run smoothly" android:textColor="#FFFFFF" android:textSize="27sp" android:textStyle="bold" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Grant access for a stable terminal experience." android:textColor="#B9D8C9" android:textSize="14sp" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:background="@drawable/terxo_card" android:orientation="vertical" android:padding="18dp">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🔋  Unrestricted battery use" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Allow Terxo to keep running in the background without battery optimisation. This helps keep sessions alive during long tasks." android:textColor="#B9D8C9" android:textSize="13sp" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="horizontal">
+<Button android:id="@+id/terxo_perm_battery" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@drawable/terxo_green_btn" android:text="Allow" android:textColor="#06351F" android:textStyle="bold" />
+<Button android:id="@+id/terxo_perm_battery_skip" android:layout_width="0dp" android:layout_height="48dp" android:layout_marginStart="12dp" android:layout_weight="1" android:background="@drawable/terxo_outline_btn" android:text="Not now" android:textColor="#FFFFFF" />
+</LinearLayout></LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:background="@drawable/terxo_card" android:orientation="vertical" android:padding="18dp">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📁  Storage access" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Allow Terxo to access all files on this device. This is needed to read, write and manage files inside the terminal." android:textColor="#B9D8C9" android:textSize="13sp" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="horizontal">
+<Button android:id="@+id/terxo_perm_storage" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@drawable/terxo_green_btn" android:text="Allow" android:textColor="#06351F" android:textStyle="bold" />
+<Button android:id="@+id/terxo_perm_storage_skip" android:layout_width="0dp" android:layout_height="48dp" android:layout_marginStart="12dp" android:layout_weight="1" android:background="@drawable/terxo_outline_btn" android:text="Not now" android:textColor="#FFFFFF" />
+</LinearLayout></LinearLayout>
+<Button android:id="@+id/terxo_perm_done" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="26dp" android:background="@drawable/terxo_green_btn" android:text="Continue" android:textColor="#06351F" android:textStyle="bold" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:gravity="center" android:text="You can change this anytime in Settings" android:textColor="#7FA893" android:textSize="12sp" />
+</LinearLayout>
+XE
+# 06 Update available
+cat > "$RES/layout/terxo_update.xml" <<'XE'
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="20dp" android:background="@drawable/terxo_card_dark" android:orientation="vertical" android:padding="24dp">
+<TextView android:layout_width="52dp" android:layout_height="52dp" android:background="@drawable/terxo_icon_tile" android:gravity="center" android:text="⬇" android:textColor="#00E67A" android:textSize="24sp" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="New Terxo release available" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+<TextView android:id="@+id/terxo_update_version" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Version —  |  Stable" android:textColor="#B9D8C9" android:textSize="13sp" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="A new version is ready to install with performance and stability improvements." android:textColor="#D7EADF" android:textSize="14sp" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="✓  Faster package manager&#10;✓  Improved terminal rendering&#10;✓  Bug fixes and refinements" android:textColor="#E8F5EE" android:textSize="14sp" android:lineSpacingMultiplier="1.5" />
+<Button android:id="@+id/terxo_update_now" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="24dp" android:background="@drawable/terxo_green_btn" android:text="⬇  Update now" android:textColor="#06351F" android:textStyle="bold" />
+<Button android:id="@+id/terxo_update_later" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="6dp" android:background="@android:color/transparent" android:text="Later" android:textColor="#B9D8C9" />
+</LinearLayout>
+XE
+# 03+07 activity layout: whole drawer overwrite + top bar + chips overlay
+python3 - <<'PYEOF'
+import glob,re,xml.etree.ElementTree as ET
+files=glob.glob('termux-apps-main/**/activity_termux.xml',recursive=True)
+assert files, "activity_termux.xml missing"
+def card(i,icon,title,sub):
+    return ('<com.google.android.material.button.MaterialButton android:id="@+id/%s" android:layout_width="match_parent" android:layout_height="66dp" '
+    'android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:layout_marginTop="8dp" android:gravity="start|center_vertical" '
+    'android:paddingStart="16dp" android:text="%s  %s&#10;%s" android:textAlignment="textStart" android:textColor="#FFFFFF" android:textSize="15sp" '
+    'app:backgroundTint="#0E4A36" app:cornerRadius="16dp" app:strokeColor="#1E6B4F" app:strokeWidth="1dp" />')%(i,icon,title,sub)
+drawer=('<LinearLayout android:id="@+id/left_drawer" android:layout_width="320dp" android:layout_height="match_parent" android:layout_gravity="start" '
+'android:orientation="vertical" android:background="#0B3D2E">'
+'<LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="8dp">'
+'<ImageView android:layout_width="34dp" android:layout_height="34dp" android:src="@drawable/ic_foreground" />'
+'<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:text="T E R X O" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" />'
+'<ImageButton android:id="@+id/settings_button" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:src="@drawable/ic_settings" android:background="@null" android:contentDescription="@string/action_open_settings" />'
+'<Button android:id="@+id/terxo_drawer_close" android:layout_width="44dp" android:layout_height="44dp" android:background="@android:color/transparent" android:text="✕" android:textColor="#FFFFFF" android:textSize="17sp" />'
+'</LinearLayout>'
+'<LinearLayout android:id="@+id/drawer_buttons" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">'
++card("my_tools_button","🔧","My Tools","Scripts &amp; shortcuts")
++card("terxo_tools_button","🧰","Terxo Tools","Utilities &amp; add-ons")
++card("new_session_button","&gt;_","New Session","Start a new shell")
++card("new_window_button","▣","New Window","Open in split view")
++card("terxo_settings_card","⚙","Settings","Theme, keys &amp; behavior")
++'<com.google.android.material.button.MaterialButton android:id="@+id/toggle_keyboard_button" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:text="Keyboard" />'
+'</LinearLayout>'
+'<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="16dp" android:text="Sessions" android:textColor="#7FA893" android:textSize="12sp" android:textStyle="bold" />'
+'<ListView android:id="@+id/terminal_sessions_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:choiceMode="singleChoice" android:divider="@android:color/transparent" android:dividerHeight="0dp" android:longClickable="true" />'
+'<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="12dp" android:background="@drawable/terxo_card" android:gravity="center_vertical" android:orientation="horizontal" android:padding="14dp">'
+'<ImageView android:layout_width="36dp" android:layout_height="36dp" android:src="@drawable/ic_foreground" />'
+'<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">'
+'<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Terxo 1.0.0-beta" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />'
+'<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Stable  |  aarch64" android:textColor="#B9D8C9" android:textSize="12sp" /></LinearLayout>'
+'<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textColor="#00E67A" android:textSize="14sp" />'
+'</LinearLayout></LinearLayout>')
+topbar=('<LinearLayout android:id="@+id/terxo_topbar" android:layout_width="match_parent" android:layout_height="52dp" android:layout_gravity="top" '
+'android:background="#0B3D2E" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="6dp" android:paddingEnd="6dp">'
+'<Button android:id="@+id/terxo_menu_btn" android:layout_width="44dp" android:layout_height="44dp" android:background="@android:color/transparent" android:text="☰" android:textColor="#FFFFFF" android:textSize="19sp" />'
+'<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Terxo  ●" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />'
+'<Button android:id="@+id/terxo_new_btn" android:layout_width="44dp" android:layout_height="44dp" android:background="@android:color/transparent" android:text="+" android:textColor="#FFFFFF" android:textSize="22sp" />'
+'<Button android:id="@+id/terxo_more_btn" android:layout_width="44dp" android:layout_height="44dp" android:background="@android:color/transparent" android:text="⋮" android:textColor="#FFFFFF" android:textSize="20sp" />'
+'</LinearLayout>')
+def chip(i,txt):
+    return ('<Button android:id="@+id/%s" android:layout_width="0dp" android:layout_height="40dp" android:layout_margin="3dp" android:layout_weight="1" '
+    'android:background="@drawable/terxo_chip" android:maxLines="1" android:text="%s" android:textColor="#E8F5EE" android:textSize="12sp" />')%(i,txt)
+chips=('<LinearLayout android:id="@+id/terxo_chips" android:layout_width="match_parent" android:layout_height="48dp" android:layout_gravity="bottom" '
+'android:background="#0B3D2E" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="6dp" android:paddingEnd="6dp">'
++chip("terxo_chip_packages","▦ Packages")+chip("terxo_chip_files","📁 Files")+chip("terxo_chip_settings","⚙ Settings")+chip("terxo_chip_more","••• More")
++'</LinearLayout>')
+for f in files:
+    t=open(f).read()
+    t,n=re.subn(r'<LinearLayout[^>]*android:id="@\+id/left_drawer".*?</LinearLayout>\s*(?=</androidx\.drawerlayout)',lambda m:drawer+"\n",t,count=1,flags=re.S)
+    assert n==1, ("drawer anchor",f)
+    m=re.search(r'<[^>]*android:id="@\+id/terminal_view"[^>]*/>',t)
+    assert m, ("terminal_view anchor",f)
+    tag=m.group(0)
+    if 'android:paddingTop' not in tag:
+        tag2=tag[:-2]+' android:paddingTop="52dp" android:paddingBottom="48dp" android:background="#0B3D2E" />'
+        t=t.replace(tag,tag2,1)
+    # topbar+chips as DrawerLayout overlays, before left_drawer so drawer covers them
+    t=t.replace('<LinearLayout android:id="@+id/left_drawer"',topbar+chips+'<LinearLayout android:id="@+id/left_drawer"',1)
+    open(f,'w').write(t); ET.parse(f)
+    for rid in ("left_drawer","settings_button","terminal_sessions_list","drawer_buttons","my_tools_button","terxo_tools_button","toggle_keyboard_button","new_session_button","new_window_button","terxo_settings_card","terxo_drawer_close","terxo_menu_btn","terxo_new_btn","terxo_more_btn","terxo_chip_packages","terxo_chip_files","terxo_chip_settings","terxo_chip_more"):
+        assert t.count('@+id/'+rid)==1, (rid,t.count('@+id/'+rid))
+    assert '#2A2A28' not in t and 'android:visibility="gone" android:visibility' not in t
+    print('[*] TERXO_V10_UI layout overwrite:',f)
+PYEOF
+# Java wiring after layout rewrite + strip old immediate battery/update blocks
+ACT=$(find termux-apps-main -name TermuxActivity.java | head -1)
+[ -n "$ACT" ] || { echo "[!] TermuxActivity.java not found"; exit 1; }
+python3 - "$ACT" <<'PYEOF'
+import sys,re
+f=sys.argv[1]; t=open(f).read()
+t,n=re.subn(r'try \{ android\.os\.PowerManager pm=.*?new Thread\(\(\) -> \{ try \{ java\.net\.URL u=new java\.net\.URL\("https://api\.github\.com/repos/J4K-iTeach/Terxo/releases/latest"\).*?\}\)\.start\(\);','',t,flags=re.S)
+print('[*] TERXO_V10_UI stripped old battery/update injects:',n)
+assert 'TERXO_V10_UI' not in t
+assert 'setSettingsButtonView();' in t
+java=r'''
+        // TERXO_V10_UI wiring (listeners after layout overwrite)
+        try { getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF0B3D2E)); } catch (Exception e) {}
+        findViewById(R.id.terxo_menu_btn).setOnClickListener(v -> getDrawer().openDrawer(android.view.Gravity.START));
+        findViewById(R.id.terxo_drawer_close).setOnClickListener(v -> getDrawer().closeDrawers());
+        findViewById(R.id.terxo_new_btn).setOnClickListener(v -> findViewById(R.id.new_session_button).performClick());
+        findViewById(R.id.new_window_button).setOnClickListener(v -> { getDrawer().closeDrawers(); findViewById(R.id.new_session_button).performClick(); });
+        findViewById(R.id.terxo_settings_card).setOnClickListener(v -> { getDrawer().closeDrawers(); findViewById(R.id.settings_button).performClick(); });
+        findViewById(R.id.terxo_chip_packages).setOnClickListener(v -> { if (getCurrentSession()!=null) getCurrentSession().write("terxo tools\r"); });
+        findViewById(R.id.terxo_chip_files).setOnClickListener(v -> { if (getCurrentSession()!=null) getCurrentSession().write("cd ~/storage 2>/dev/null || cd ~; ls -la\r"); });
+        findViewById(R.id.terxo_chip_settings).setOnClickListener(v -> findViewById(R.id.settings_button).performClick());
+        android.view.View.OnClickListener terxoMore = v -> {
+            android.widget.PopupMenu pm = new android.widget.PopupMenu(this, v);
+            pm.getMenu().add("Terxo Tools"); pm.getMenu().add("My Tools"); pm.getMenu().add("Update Packages");
+            pm.getMenu().add("Network Test"); pm.getMenu().add("Clear Screen"); pm.getMenu().add("Settings");
+            pm.setOnMenuItemClickListener(item -> {
+                String s = String.valueOf(item.getTitle());
+                if (s.equals("Settings")) { findViewById(R.id.settings_button).performClick(); return true; }
+                String cmd = s.equals("My Tools") ? "terxo mytools\r" : s.equals("Update Packages") ? "pkg update && pkg upgrade -y\r"
+                    : s.equals("Network Test") ? "terxo net\r" : s.equals("Clear Screen") ? "clear\r" : "terxo tools\r";
+                if (getCurrentSession()!=null) getCurrentSession().write(cmd);
+                return true;
+            });
+            pm.show();
+        };
+        findViewById(R.id.terxo_more_btn).setOnClickListener(terxoMore);
+        findViewById(R.id.terxo_chip_more).setOnClickListener(terxoMore);
+        // Splash -> bootstrap (real bash-exists poll) -> permissions -> update check
+        final android.content.SharedPreferences terxoPrefs = getSharedPreferences("terxo_ui", MODE_PRIVATE);
+        final android.app.Dialog terxoSplash = new android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        terxoSplash.setContentView(R.layout.terxo_splash); terxoSplash.setCancelable(false);
+        try { terxoSplash.show(); } catch (Exception e) {}
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            try { terxoSplash.dismiss(); } catch (Exception e) {}
+            final boolean terxoBootDone = new java.io.File(getFilesDir(), "usr/bin/bash").exists();
+            final Runnable terxoAfterBoot = () -> {
+                if (!terxoPrefs.getBoolean("perm_done", false)) {
+                    final android.app.Dialog pd = new android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+                    pd.setContentView(R.layout.terxo_permissions); pd.setCancelable(false);
+                    pd.findViewById(R.id.terxo_perm_battery).setOnClickListener(v -> {
+                        try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:"+getPackageName()))); } catch (Exception e) {}
+                    });
+                    pd.findViewById(R.id.terxo_perm_storage).setOnClickListener(v -> {
+                        try {
+                            if (android.os.Build.VERSION.SDK_INT >= 30) startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, android.net.Uri.parse("package:"+getPackageName())));
+                            else requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE, android.Manifest.permission.READ_EXTERNAL_STORAGE}, 7001);
+                        } catch (Exception e) {}
+                    });
+                    android.view.View.OnClickListener terxoSkip = v -> v.setVisibility(android.view.View.GONE);
+                    pd.findViewById(R.id.terxo_perm_battery_skip).setOnClickListener(terxoSkip);
+                    pd.findViewById(R.id.terxo_perm_storage_skip).setOnClickListener(terxoSkip);
+                    pd.findViewById(R.id.terxo_perm_done).setOnClickListener(v -> { terxoPrefs.edit().putBoolean("perm_done", true).apply(); pd.dismiss(); });
+                    try { pd.show(); } catch (Exception e) {}
+                }
+                new Thread(() -> { try {
+                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("https://api.github.com/repos/J4K-iTeach/Terxo/releases/latest").openConnection();
+                    c.setConnectTimeout(4000); c.setRequestProperty("User-Agent", "Terxo");
+                    java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream()));
+                    StringBuilder sb = new StringBuilder(); String line; while ((line = r.readLine()) != null) sb.append(line);
+                    String tag = new org.json.JSONObject(sb.toString()).optString("tag_name", "").replaceAll("[^0-9.]", "");
+                    String[] a = tag.split("\\."); int[] cur = {1,0,0}; boolean newer = false;
+                    for (int i = 0; i < 3 && i < a.length; i++) { int v = a[i].isEmpty() ? 0 : Integer.parseInt(a[i]); if (v > cur[i]) { newer = true; break; } if (v < cur[i]) break; }
+                    if (newer) runOnUiThread(() -> {
+                        final android.app.Dialog ud = new android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar);
+                        ud.setContentView(R.layout.terxo_update);
+                        ((android.widget.TextView) ud.findViewById(R.id.terxo_update_version)).setText("Version " + tag + "  |  Stable");
+                        ud.findViewById(R.id.terxo_update_now).setOnClickListener(v -> { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/J4K-iTeach/Terxo/releases"))); ud.dismiss(); });
+                        ud.findViewById(R.id.terxo_update_later).setOnClickListener(v -> ud.dismiss());
+                        try { ud.show(); } catch (Exception e) {}
+                    });
+                } catch (Exception e) {} }).start();
+            };
+            if (terxoBootDone) { terxoAfterBoot.run(); return; }
+            final android.app.Dialog bd = new android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+            bd.setContentView(R.layout.terxo_bootstrap); bd.setCancelable(false);
+            try { bd.show(); } catch (Exception e) {}
+            final android.os.Handler bh = new android.os.Handler(android.os.Looper.getMainLooper());
+            final Runnable[] bp = new Runnable[1];
+            bp[0] = () -> {
+                if (new java.io.File(getFilesDir(), "usr/bin/bash").exists()) { try { bd.dismiss(); } catch (Exception e) {} terxoAfterBoot.run(); }
+                else bh.postDelayed(bp[0], 1000);
+            };
+            bh.postDelayed(bp[0], 1000);
+        }, 900);
+'''
+t=t.replace('setSettingsButtonView();', java+'\n        setSettingsButtonView();',1)
+open(f,'w').write(t)
+print('[*] TERXO_V10_UI java wiring injected')
+PYEOF
+for x in "$RES"/layout/terxo_splash.xml "$RES"/layout/terxo_bootstrap.xml "$RES"/layout/terxo_permissions.xml "$RES"/layout/terxo_update.xml "$ITEM"; do python3 -c "import xml.etree.ElementTree as ET,sys; ET.parse(sys.argv[1])" "$x" || exit 1; done
+grep -rq 'TERXO_V10_UI' termux-apps-main --include=TermuxActivity.java || { echo "[!] TERXO_V10_UI marker missing"; exit 1; }
+echo "[*] TERXO_V10_UI mockup rebuild applied"

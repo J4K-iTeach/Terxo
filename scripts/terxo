@@ -1,11 +1,11 @@
 #!/bin/sh
-# Terxo V0.9 helper command.
+# Terxo V1.0 helper command.
 # Safe by default: it never runs the official Termux package repository
 # against a Terxo (com.j4k.terxo) prefix, because official packages are
 # built for /data/data/com.termux and would break this installation.
 set -eu
 
-TERXO_VERSION="0.9.0-beta"
+TERXO_VERSION="1.0.0-beta"
 PREFIX_DIR="${PREFIX:-/data/data/com.j4k.terxo/files/usr}"
 HOME_DIR="${HOME:-/data/data/com.j4k.terxo/files/home}"
 
@@ -29,7 +29,7 @@ repo_ready() {
 
 cmd_help() {
     cat <<'EOF'
-Terxo V0.9 (BETA)
+Terxo V1.0 (BETA)
 Powered by J4K iTeach
 
 Usage: terxo <command>
@@ -107,13 +107,13 @@ cmd_update() {
 cmd_setup() {
     mkdir -p "$HOME_DIR/.termux"
     props="$HOME_DIR/.termux/termux.properties"
-    if [ -f "$props" ] && grep -q 'Terxo V0.9' "$props"; then
+    if [ -f "$props" ] && grep -q 'Terxo V1.0' "$props"; then
         say "Terxo settings already applied."
     else
         cat > "$props" <<'EOF'
 
-# Terxo V0.9
-extra-keys = [['ESC','TAB',{macro:'CTRL c',display:'^C'},{macro:'CTRL z',display:'^Z'},'-','|',{key:'HOME',display:'⌂'},{key:'UP',display:'↑'},{key:'END',display:'⇥'}],[{key:'DEL',display:'⌫'},'/','~','_',{key:'LEFT',display:'←'},{key:'DOWN',display:'↓'},{key:'RIGHT',display:'→'},{macro:'CTRL d',display:'^D'},{macro:'CTRL l',display:'CLR'}]]
+# Terxo V1.0
+extra-keys = [['ESC','CTRL','ALT','TAB','|','~','^',{key:'UP',display:'↑'},'KEYBOARD']]
 extra-keys-text-all-caps = true
 extra-keys-style = arrows-all
 terminal-cursor-blink-rate = 0
@@ -198,23 +198,13 @@ PYEOF
     done
     motd="$PREFIX_DIR/etc/motd"
     if [ -d "$PREFIX_DIR/etc" ]; then
-        cat > "$motd" <<'EOF'
-Welcome to Terxo!
-Powered by J4K iTeach
-
-Your terminal is ready.
-
-Quick commands:
-  terxo help            Show all commands
-  pkg install <name>    Install a package
-  terxo tools           Show installed tools
-EOF
+        printf '\033[1;37mWelcome to \033[1;32mTerxo\033[0m\nA fast, clean terminal for Android.\n------------------------------------------------\n> Type %s for commands\n> %s to manage packages\n> %s for system info\n\nv1.0.0-beta | Android | aarch64\n' "'help'" "'pkg'" "'neofetch'" > "$motd"
         say "Welcome message applied."
     fi
-    if ! grep -q 'Terxo V0.9 aliases' "$HOME_DIR/.bashrc" 2>/dev/null; then
+    if ! grep -q 'Terxo V1.0 aliases' "$HOME_DIR/.bashrc" 2>/dev/null; then
         cat >> "$HOME_DIR/.bashrc" <<'EOF'
 
-# Terxo V0.9 aliases
+# Terxo V1.0 aliases
 alias py='python3'
 alias pip='pip3'
 alias ll='ls -la'
